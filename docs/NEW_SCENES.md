@@ -333,3 +333,15 @@ Choice `order`:
 - [ach_hint_cass.title] Title: Locked Frame
 - [ach_hint_cass.location] Location: GALLERY · OFF DUTY
 - [ach_hint_cass.l1] cass: Can you keep it up? 
+
+## Five decision scenes on ui/astra-redo
+
+These play inside the existing pause before the named decision. Click or press Enter to advance. Esc or Skip goes straight to the original card with its prices, vote and choices. An interrupted briefing restarts on reload. The presentation holds no save data. Text is in packages/ui/src/vn/briefings.ts and catalogued under Astra in dev/PLACEHOLDER_TEXT.md.
+
+| Event | Scene | Detail |
+|---|---|---|
+| first_heat_alarm | The Cold Side | Cass and Bea find out which side of the rack heated the mug. |
+| brownout | Half a Tower | Bea folds the grid notice in half for Luci. |
+| research_grant | Return Address | Mel tells Cass where to send the cultures. |
+| h_early_lift | Going Down | Mel tests the lift without pressing a button. New lift painting. |
+| h_headcount | Two More Lines | Cass asks who signed for the spare badges. New payroll painting. |

@@ -2,6 +2,12 @@
  * PC-98 art (docs/dev/ART_BRIEFS.md): advisor busts in four expressions, full portraits, and the title and tree-floor backdrops.
  * Sources were quantised to 32 colours (48 for backdrops) and stored as lossless WebP.
  */
+import pen from "./luci-pen.webp";
+import glasses from "./mel-glasses.webp";
+import laugh from "./bea-laugh.webp";
+import mug from "./cass-mug.webp";
+import lift from "./bg-loc-lift.webp";
+import payroll from "./bg-loc-payroll.webp";
 import luci_neutral from "./luci-neutral.webp";
 import luci_pleased from "./luci-pleased.webp";
 import luci_displeased from "./luci-displeased.webp";
@@ -66,6 +72,8 @@ export const PORTRAITS: Record<ArtAdvisor, Record<Expression, string>> = {
 	cass: { neutral: cass_neutral, pleased: cass_pleased, displeased: cass_displeased, unsettling: cass_unsettling },
 };
 
+export const BRIEFING_POSES: Record<ArtAdvisor, string> = { luci: pen, mel: glasses, bea: laugh, cass: mug };
+
 export const FULL: Record<ArtAdvisor, string> = { luci: luci_full, mel: mel_full, bea: bea_full, cass: cass_full };
 
 /** Backdrops: the title skyline and the three tree floors (B-3 Bio, C-4 Green, D-2 Synthetic). */
@@ -95,6 +103,8 @@ export const ENDING_ART: Record<string, string | undefined> = {
  * painting is dropped in; scenes whose file is absent fall back to the tree backdrop (or the plain stage).
  */
 export const LOCATION_FILES: Record<string, string | undefined> = {
+	"bg-loc-lift": lift,
+	"bg-loc-payroll": payroll,
 	"bg-loc-f1-lot": bg_loc_f1_lot,
 	"bg-loc-site-install": bg_loc_site_install,
 	"bg-loc-control-room": bg_loc_control_room,
@@ -111,6 +121,11 @@ export const LOCATION_FILES: Record<string, string | undefined> = {
 
 /** Scene id -> location painting name (docs/dev/HANDOFF.md "Art slots"). Only names present in LOCATION_FILES resolve to an image. */
 export const LOCATION_ART: Record<string, string> = {
+	first_heat_alarm: "bg-loc-plant-room",
+	brownout: "bg-loc-panel-deck",
+	research_grant: "bg-loc-wetware-annex",
+	h_early_lift: "bg-loc-lift",
+	h_headcount: "bg-loc-payroll",
 	st_intro: "bg-loc-f1-lot",
 	obj_greentech: "bg-loc-site-install",
 	obj_biotech: "bg-loc-site-install",

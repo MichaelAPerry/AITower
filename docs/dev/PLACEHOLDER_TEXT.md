@@ -428,3 +428,45 @@ The relationship numbers are gone, so the story scenes whose choices only moved 
 - `lesson.build` (LessonLayer.tsx): Build here
 - `lesson.exit` (LessonLayer.tsx): Leave this lesson and start Free Build?
 - `controls.pad` (menu/controls.ts): Controller / D-pad / Move through controls / A / B / Select · Back / X / Focus the highlighted lesson control
+
+## Astra decision scenes · manual keys
+
+- `briefing.skip` (StoryScene.tsx): Skip · Esc
+- `first_heat_alarm.title` (vn/briefings.ts): The Cold Side
+- `first_heat_alarm.location` (vn/briefings.ts): B1 · Plant room
+- `first_heat_alarm.line1` (vn/briefings.ts): narrator: Cass holds out her mug. The coffee is still steaming.
+- `first_heat_alarm.line2` (vn/briefings.ts): cass: Feel the handle?
+- `first_heat_alarm.line3` (vn/briefings.ts): bea: Hell. Where’d you leave it? On the exhaust?
+- `first_heat_alarm.line4` (vn/briefings.ts): cass: On the intake.
+- `first_heat_alarm.line5` (vn/briefings.ts): bea: Right. I’ll get the wrench.
+- `brownout.title` (vn/briefings.ts): Half a Tower
+- `brownout.location` (vn/briefings.ts): Roof · Panel deck
+- `brownout.line1` (vn/briefings.ts): bea: Utility says we can keep half.
+- `brownout.line2` (vn/briefings.ts): luci: Which half earns more?
+- `brownout.line3` (vn/briefings.ts): bea: Top half. Better view.
+- `brownout.line4` (vn/briefings.ts): narrator: Bea folds the grid notice down the middle.
+- `brownout.line5` (vn/briefings.ts): bea: Eight hours. What can we shut off?
+- `research_grant.title` (vn/briefings.ts): Return Address
+- `research_grant.location` (vn/briefings.ts): B1 · Wetware annex
+- `research_grant.line1` (vn/briefings.ts): mel: The grant form asks where to send the equipment.
+- `research_grant.line2` (vn/briefings.ts): cass: Loading bay?
+- `research_grant.line3` (vn/briefings.ts): mel: For silicon, yes. I put my office for the cultures.
+- `research_grant.line4` (vn/briefings.ts): cass: You’ve got a fridge in there?
+- `research_grant.line5` (vn/briefings.ts): mel: Hm. I was thinking of the walk back alone.
+- `h_early_lift.title` (vn/briefings.ts): Going Down
+- `h_early_lift.location` (vn/briefings.ts): F1 · Lift lobby
+- `h_early_lift.line1` (vn/briefings.ts): narrator: The lift opens. Cass keeps both hands around her mug.
+- `h_early_lift.line2` (vn/briefings.ts): cass: Did you press it?
+- `h_early_lift.line3` (vn/briefings.ts): mel: I was going to. Would you mind trying something?
+- `h_early_lift.line4` (vn/briefings.ts): mel: Think of the basement.
+- `h_early_lift.line5` (vn/briefings.ts): narrator: The down arrow lights.
+- `h_early_lift.line6` (vn/briefings.ts): cass: Stairs?
+- `h_headcount.title` (vn/briefings.ts): Two More Lines
+- `h_headcount.location` (vn/briefings.ts): F1 · Finance office
+- `h_headcount.line1` (vn/briefings.ts): narrator: Two badges lie across the last two lines of the ledger.
+- `h_headcount.line2` (vn/briefings.ts): luci: Forty-one salaries. Forty-three people through the door.
+- `h_headcount.line3` (vn/briefings.ts): cass: Who signed for the extra badges?
+- `h_headcount.line4` (vn/briefings.ts): luci: I did. Apparently.
+- `h_headcount.line5` (vn/briefings.ts): narrator: Luci fits the cap back on her gold pen.
+- `h_headcount.line6` (vn/briefings.ts): luci: Operator, would you keep this for me?
+- `creditsArt` (achievements.json): Art: portraits, event illustrations, backdrops, endings and icon sheets generated with ChatGPT (OpenAI). Some in-game sprites drawn in code with Claude.

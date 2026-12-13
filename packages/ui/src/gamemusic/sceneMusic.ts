@@ -7,6 +7,8 @@ export type SceneTrack = "warm" | "quiet";
 
 /** Exact scene id -> track. Wins over the prefix rules; add a line here to move one scene. */
 export const SCENE_OVERRIDES: Readonly<Record<string, SceneTrack>> = {
+	h_early_lift: "quiet",
+	h_headcount: "quiet",
 	ach_bed_intro: "warm", // the 18th achievement lands: a celebration, though the other bed scenes are late-night
 };
 

@@ -8,6 +8,8 @@ import { pushNotice } from "../notices";
 import { ADVISORS, choiceChipList, effectsOf, priceLine, tally } from "./advisors";
 import { Portrait } from "./Portrait";
 import { PORTRAITS } from "../art";
+import { type ComponentProps, useState } from "react";
+import { BRIEFINGS } from "../vn/briefings";
 import { StoryScene } from "../vn/StoryScene";
 import { reducedMotion } from "../title/crawl";
 import "./advisors.css";
@@ -59,6 +61,17 @@ export const DECISION_ARTICLE: Record<AdvisorId, { id: string; label: string }> 
 	mel: { id: "ch:what", label: "What is a datacenter" },
 	luci: { id: "ch:money", label: "Money" },
 };
+
+/** Keyed by the HUD for each new decision. Skipping or finishing only reveals the original card. */
+export function DecisionStage(props: ComponentProps<typeof DecisionCard>) {
+	const [briefed, setBriefed] = useState(false);
+	const d = props.state.view.decision;
+	const intro = d && BRIEFINGS[d.eventId];
+	if (d && intro && !briefed) {
+		return <StoryScene store={props.store} decision={{ ...d, ...intro }} reduced={reducedMotion(props.state.settings.reducedMotion)} onBriefed={() => setBriefed(true)} />;
+	}
+	return <DecisionCard {...props} />;
+}
 
 export function DecisionCard({ store, content, state, onHandbook }: { store: GameStore; content: ContentDB; state: GameState; onHandbook?: (id: string) => void }) {
 	const d = state.view.decision;

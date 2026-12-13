@@ -19,7 +19,7 @@ import { AuditSheet } from "./finance/AuditSheet";
 import { auditToShow, createLogCursor } from "./finance/auditTrigger";
 import { GameOverScreen } from "./gameover/GameOverScreen";
 import { gameOverToShow, keepDismissed, overKey } from "./gameover/gameOver";
-import { DecisionCard } from "./advisors/DecisionCard";
+import { DecisionStage } from "./advisors/DecisionCard";
 import { TreesPanel } from "./soul/TreesPanel";
 import { reducedMotion } from "./title/crawl";
 import { OpeningCrawl } from "./title/OpeningCrawl";
@@ -252,7 +252,7 @@ export function Hud({ store, content, title }: HudProps) {
 				{lesson.layer}
 				<Toasts content={content} state={state} />
 				<LevelUpCard content={content} state={state} />
-				{!titleOpen && !over && <DecisionCard store={store} content={content} state={state} onHandbook={(id) => setUi({ drawer: "handbook", encyId: id, paletteOpen: false, buildHover: null })} />}
+				{!titleOpen && !over && <DecisionStage key={decisionId} store={store} content={content} state={state} onHandbook={(id) => setUi({ drawer: "handbook", encyId: id, paletteOpen: false, buildHover: null })} />}
 				<CursorHint state={state} />
 				<PalettePopover {...props} />
 				<BuildBar ui={ui} setUi={setUi} />

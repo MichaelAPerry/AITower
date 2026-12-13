@@ -3,7 +3,7 @@ import type { DecisionView } from "@aitower/sim";
 import type { GameStore } from "@aitower/shared";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ADVISORS } from "../advisors/advisors";
-import { PORTRAITS, sceneBackdrop } from "../art";
+import { BRIEFING_POSES, PORTRAITS, sceneBackdrop } from "../art";
 import { pushNotice } from "../notices";
 import { useSceneMusic } from "../gamemusic/sceneMusic";
 import "./vn.css";
@@ -37,7 +37,7 @@ export function nextPhase(d: Pick<DecisionView, "lines" | "body" | "advisor" | "
  * a dialogue box with typewriter text and ▶ choices. The choice is filed only after the advisors have answered it, so the
  * clock stays stopped for the whole scene.
  */
-export function StoryScene({ store, decision: d, reduced }: { store: GameStore; decision: DecisionView; reduced: boolean }) {
+export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBriefed?: () => void; store: GameStore; decision: DecisionView; reduced: boolean }) {
 	const [phase, setPhase] = useState<Phase>({ kind: "lines", i: 0 });
 	const [shown, setShown] = useState(0);
 	const [sel, setSel] = useState(0);
@@ -72,6 +72,7 @@ export function StoryScene({ store, decision: d, reduced }: { store: GameStore; 
 			return;
 		}
 		const n = nextPhase(d, phase);
+		if (onBriefed && n?.kind === "choose") return onBriefed();
 		if (n === null && phase.kind === "reply") file(phase.choiceId);
 		else if (n) setPhase(n);
 	};
@@ -88,6 +89,12 @@ export function StoryScene({ store, decision: d, reduced }: { store: GameStore; 
 
 	const onKey = (e: KeyboardEvent<HTMLDivElement>): void => {
 		e.stopPropagation();
+		if (onBriefed && e.key === "Escape") {
+			e.preventDefault();
+			onBriefed();
+			return;
+		}
+		if (onBriefed && (e.target as HTMLElement).closest("button")) return;
 		if (phase.kind === "choose") {
 			if (e.key === "ArrowDown") setSel((s) => (s + 1) % d.choices.length);
 			else if (e.key === "ArrowUp") setSel((s) => (s + d.choices.length - 1) % d.choices.length);
@@ -116,17 +123,19 @@ export function StoryScene({ store, decision: d, reduced }: { store: GameStore; 
 			aria-label={d.title}
 			data-decision={d.id}
 			data-scene={d.eventId}
+			data-briefing={onBriefed ? true : undefined}
 			onKeyDown={onKey}
 			onClick={advance}
 		>
 			{backdrop && <img className="vn-backdrop" src={backdrop} alt="" draggable={false} />}
+			{onBriefed && <button type="button" className="ui-btn vn-skip" onClick={(e) => { e.stopPropagation(); onBriefed(); }}>Skip · Esc</button>}
 			<div className="vn-caption">
 				<span>{d.location ?? "AI TOWER"}</span>
 				<b>{d.title}</b>
 			</div>
 			{speaker && who !== "narrator" && (
 				<div className="vn-figure" key={who} style={{ ["--adv" as string]: speaker.color }}>
-					<img src={PORTRAITS[who][mood]} alt={speaker.name} draggable={false} />
+					<img src={onBriefed && who === d.advisor && !line?.mood ? BRIEFING_POSES[who] : PORTRAITS[who][mood]} alt={speaker.name} draggable={false} />
 				</div>
 			)}
 			{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: keys are handled on the stage */}

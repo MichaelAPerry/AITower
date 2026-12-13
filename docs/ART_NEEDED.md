@@ -130,3 +130,7 @@ Checked against `packages/content/src/data/story.json` and `packages/ui/src/art/
 The expressions the story uses: Luci pleased (12 lines), Bea displeased (3) and pleased (6), Mel pleased (6), displeased (1) and unsettling (1), and Cass pleased (2). No new expression is required by current content.
 
 The "tender" expressions in `docs/VN_WRITING.md` belonged to the dating system, which the reframe removed. They are not needed.
+
+## Delivered on ui/astra-redo
+
+ChatGPT (OpenAI) generated the four 256×256, 32-colour poses in `BRIEFING_POSES`. Compare luci-pen, mel-glasses, bea-laugh and cass-mug with the neutral portraits. The 640×420, 48-colour event paintings bg-loc-lift and bg-loc-payroll cover the early lift and the headcount discrepancy. All six are lossless WebP in packages/ui/src/art. See NEW_SCENES.md for the triggers.
