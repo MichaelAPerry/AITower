@@ -1,5 +1,9 @@
 # HANDOFF (short)
 
+## Dec 13, 2026 — UI worktree
+
+See [ASTRA_PROGRESS.md](ASTRA_PROGRESS.md) and [UI_AUDIT_ASTRA.md](UI_AUDIT_ASTRA.md). Keep the simulation, save format and owner dialogue intact. Commit each phase here only, no push.
+
 Older long notes: [HANDOFF_ARCHIVE.md](HANDOFF_ARCHIVE.md) (verbatim). Open it only when you need a detail.
 
 ## Dec 13, 2026 — Compact HUD, round 3 (uncommitted)
