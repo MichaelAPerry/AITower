@@ -140,7 +140,7 @@ export function useHudKeyboard(store: GameStore, toggles: { toggleDrawer: (id: D
 			if (e.key === " " && e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible")) return;
 			if (e.key === "Tab" && !e.shiftKey && !menu.isOpen() && e.target === document.body) {
 				const target = document.querySelector<HTMLElement>("[data-lesson-place], button[data-lesson-pulse], [data-lesson-next]");
-				if (target && target.getClientRects().length) {
+				if (target?.getClientRects().length) {
 					e.preventDefault();
 					target.focus();
 					return;

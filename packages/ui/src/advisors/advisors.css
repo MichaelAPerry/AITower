@@ -431,6 +431,12 @@
 .aitower-hud.is-building .adv-face .adv-portrait {
 	--portrait: 80px;
 }
+/* On narrow screens the strip can be ~330px with a drawer open: four 80px faces need 334. */
+@media (max-width: 1180px) {
+	.aitower-hud:is(.has-drawer, .is-building) .adv-face .adv-portrait {
+		--portrait: 72px;
+	}
+}
 
 .aitower-hud.has-drawer .adv-faces,
 .aitower-hud.is-building .adv-faces {

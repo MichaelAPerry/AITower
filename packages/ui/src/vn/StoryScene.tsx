@@ -72,7 +72,10 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 			return;
 		}
 		const n = nextPhase(d, phase);
-		if (onBriefed && n?.kind === "choose") return onBriefed();
+		if (onBriefed && n?.kind === "choose") {
+			onBriefed();
+			return;
+		}
 		if (n === null && phase.kind === "reply") file(phase.choiceId);
 		else if (n) setPhase(n);
 	};

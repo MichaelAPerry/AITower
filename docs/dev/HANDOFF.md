@@ -125,3 +125,10 @@ e. Then the presentation work (the new window's job):
 - Bond 50 is hard for Mel and Cass in headless runs (scripted player does not follow advice). Check with a human.
 - The full test run can fail on timing (perf, snapshot, economy, ministry, determinism) when several agents run at once. Rerun alone, or verify on a quiet machine.
 - iOS Safari ignores audio volume (mute works).
+
+## Dec 13, 2026: UI pass 1 (Codex gpt-6.3-astra) released
+
+- Astra (full access) ran phases 1–3 of a UI brief before Codex's usage limit cut it off: audit (docs/dev/UI_AUDIT_ASTRA.md), first-session guidance (gold build marks, task cues, site picker for Free Build, menu/result/decision rework, keyboard and pad menu navigation), five skippable advisor briefings before existing decisions (packages/ui/src/vn/briefings.ts), four new poses and two location backgrounds. Progress notes: docs/dev/ASTRA_PROGRESS.md.
+- Claude finished it: committed Astra's last lint edits and credits line, fixed the four advisor faces overflowing the strip at 1024 px with a drawer open (72 px faces under 1180 px; this was already marginal on main), ran every check, merged to main and published on the owner's say-so ("you build and push the fixes").
+- The owner judged pass 1 too timid: "nothing sacred" meant a real redesign. Claude's brief had softened it with a "what is sacred" list. A full redesign is still open; the owner wants Astra on "something better" next. Only owner-written lines and honest credits are fixed.
+- Owner decisions today: long-term goal is a paid Steam release; AMVs/OPs and near full-length per-storyline "episodes" wanted (one or two voiced lines OK); Codex/Astra may run with full access.

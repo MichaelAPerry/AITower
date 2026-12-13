@@ -114,7 +114,10 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 				onStart({ lesson: true });
 			} else openMenu("lessons");
 		} else if (item === "new") {
-			if (!choosing && showPicker(cards)) return setChoosing(true);
+			if (!choosing && showPicker(cards)) {
+				setChoosing(true);
+				return;
+			}
 			startGame(store, { kind: "new", scenarioId, crawl: true });
 			onStart({ newGame: true, run: !sandboxPick });
 		} else openMenu(item);
