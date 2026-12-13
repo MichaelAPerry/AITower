@@ -2,6 +2,12 @@
 
 Older long notes: [HANDOFF_ARCHIVE.md](HANDOFF_ARCHIVE.md) (verbatim). Open it only when you need a detail.
 
+## Garden OP style test, 2026-12-13
+
+Michael requested Round 2 in CODEX_BRIEF_OP.md, no commit. Updated trailer/op-garden.html and trailer/op-render.mjs. Kept garden.mp3 from 166.44 to 253.94 seconds and existing art. Reframed portraits, improved credit contrast, trimmed gameplay and timed the ensemble and logo glint to the outro. Run `LD_LIBRARY_PATH=/tmp/fishmap/libs/usr/lib/x86_64-linux-gnu node trailer/op-render.mjs` with the four existing gameplay captures. Leave OP_FRAME_DIR unset unless resuming the same edit with unchanged inputs.
+
+Reviewed both complete renders at half-second intervals with full soundtrack playback, decoded all frames and checked cuts against onsets. Final 87.5 s, 2625 frames, H.264/AAC faststart. /tmp/op/op-garden.mp4 and op-garden-sheet.jpg also copied to Windows Documents/AI-Tower-Garden. npm test had three timeouts and two performance failures during rendering. All 83 tests in those four files passed with --maxWorkers=1 --testTimeout=30000. Awaiting Michael's style judgment. A bespoke group illustration would be the next art improvement.
+
 ## 0. What the game is, and the doc map
 
 AI Tower is a browser datacenter-management game in a PC-98 style. You are the Operator of a tower. Four advisors (Luci, Mel, Bea, Cass) talk to you in visual-novel scenes.
@@ -100,3 +106,9 @@ e. Then the presentation work (the new window's job):
 - Bond 50 is hard for Mel and Cass in headless runs (scripted player does not follow advice). Check with a human.
 - The full test run can fail on timing (perf, snapshot, economy, ministry, determinism) when several agents run at once. Rerun alone, or verify on a quiet machine.
 - iOS Safari ignores audio volume (mute works).
+
+## Dec 13, 2026 — Garden OP style test (branch video/op-test, not on main)
+
+- Codex gpt-6.3-astra built `trailer/op-garden.html` + `trailer/op-render.mjs` (87.5 s, garden.mp3 2:46.44–4:13.94), rendered and reviewed it itself with full access. Output went to the owner as Documents\AI-Tower-Garden\op-garden.mp4. Awaiting the owner's verdict on the style before Lattice/Flesh OPs and the per-storyline "episodes" (owner wants near full-episode length per storyline; one or two voiced lines OK).
+- Render setup on Melchior: run `node trailer/capture.mjs` first; Playwright 1.65.2 matches the installed headless Chromium build 1255; export LD_LIBRARY_PATH=/tmp/fishmap/libs/usr/lib/x86_64-linux-gnu.
+- Claude review notes for round 2: logo holds ~5 s static; Bea overused; gameplay shots small and dark next to the art; web copy should be re-encoded (~15 MB).
