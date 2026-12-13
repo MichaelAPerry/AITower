@@ -12,15 +12,15 @@ import "./menu.css";
 
 export type MenuSection = "save" | "load" | "settings" | "controls" | "new" | "lessons" | "achievements" | "credits";
 
-const DRAWERS: { id: MenuSection; label: string; form: string; title: string }[] = [
-	{ id: "save", label: "Save game", form: "SAVE", title: "Save game" },
-	{ id: "load", label: "Load game", form: "LOAD", title: "Load game" },
-	{ id: "settings", label: "Settings", form: "SETTINGS", title: "Settings" },
-	{ id: "controls", label: "Controls", form: "CONTROLS", title: "Controls · keys and mouse" },
-	{ id: "lessons", label: "Lessons", form: "LESSONS", title: "Lessons · learn by doing" },
-	{ id: "achievements", label: achievementContent.ui.menuLabel, form: "RECORD", title: achievementContent.ui.menuTitle },
-	{ id: "credits", label: achievementContent.ui.creditsTitle, form: "CREDITS", title: achievementContent.ui.creditsTitle },
-	{ id: "new", label: "New game", form: "NEW GAME", title: "New game" },
+const DRAWERS: { id: MenuSection; label: string; title: string }[] = [
+	{ id: "save", label: "Save game", title: "Save game" },
+	{ id: "load", label: "Load game", title: "Load game" },
+	{ id: "settings", label: "Settings", title: "Settings" },
+	{ id: "controls", label: "Controls", title: "Controls · keys and mouse" },
+	{ id: "lessons", label: "Lessons", title: "Lessons · learn by doing" },
+	{ id: "achievements", label: achievementContent.ui.menuLabel, title: achievementContent.ui.menuTitle },
+	{ id: "credits", label: achievementContent.ui.creditsTitle, title: achievementContent.ui.creditsTitle },
+	{ id: "new", label: "New game", title: "New game" },
 ];
 
 export interface SystemMenuProps {
@@ -130,7 +130,6 @@ export function SystemMenu({ store, state, content, menu, initial = "save", from
 					<section className="ui-menu-pane ui-form" aria-label={active.label}>
 						<div className="ui-form-head">
 							<span>{active.title}</span>
-							<span>{active.form}</span>
 						</div>
 						<div className="ui-menu-scroll">
 							{error && section !== "controls" && section !== "settings" && <div className="ui-menu-note is-error">Could not read saves: {error}</div>}

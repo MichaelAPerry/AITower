@@ -10,7 +10,7 @@ import { parseMarkup } from "../advisors/advisors";
 import { buildChapters } from "../handbook/chapters";
 import { buildEntries } from "../encyclopedia/entries";
 import { termById } from "../glossary/terms";
-import { articleTitle, baselineAck, goalModel, lessonTotal, lessonsInOrder, nextLessonOf, pendingMessage, resultModel, slotGhost, stepPulse, waitMet } from "./lessons";
+import { articleTitle, baselineAck, goalModel, lessonTarget, lessonTotal, lessonsInOrder, nextLessonOf, pendingMessage, resultModel, slotGhost, stepPulse, waitMet } from "./lessons";
 
 const content = loadContent();
 const def = content.lessons[0];
@@ -212,4 +212,12 @@ it("keeps Handbook and Skip lesson outside the scrolling goal details in every l
 		const goal = html.match(/data-lesson-goal[^>]*>(.*?)<\/section>/s)?.[1];
 		expect(goal).toMatch(/^<div class="les-goal-details">.*<\/div><div class="les-goal-acts"><button[^>]*>Handbook<\/button><button[^>]*>Skip lesson<\/button><\/div>$/s);
 	}
+});
+
+it("moves the growth blueprint after the first of two racks", () => {
+	const lesson = lv({ id: "grow_the_tower", current: 2 });
+	const { facilities } = createFakeStore(createFakeContent()).get().view;
+	const rack = { ...facilities[0], floor: 1, x: 18, defId: "rack_air_gpu" };
+	expect(lessonTarget(content, { lesson, facilities: [] })?.cells[0].x).toBe(18);
+	expect(lessonTarget(content, { lesson, facilities: [rack] })?.cells[0].x).toBe(20);
 });

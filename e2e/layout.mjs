@@ -19,6 +19,7 @@ mkdirSync(AUDIT_SHOTS, { recursive: true });
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 const SIZES = [
 	// `full` sizes also run the catalog, a second drawer and the lesson with its steps toggled and a wide drawer over it.
+	{ name: "1024x768@100%", w: 1024, h: 768, scale: 1, full: true },
 	{ name: "1280x720@100%", w: 1280, h: 720, scale: 1, full: true },
 	{ name: "1920x1080@100%", w: 1920, h: 1080, scale: 1, full: true },
 	{ name: "1920x1080@150%", w: 1920, h: 1080, scale: 1.5, full: false },

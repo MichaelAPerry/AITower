@@ -353,11 +353,11 @@ describe("Hud", () => {
 		expect(html).toContain("SANDBOX");
 		expect(html).not.toContain("in the red");
 	});
-	it("shows the scenario picker on the title screen", () => {
+	it("keeps site selection out of the first lesson path", () => {
 		const { store, content } = setup();
 		const html = render(<Hud store={store} content={content} title />);
-		// The title waits for the saves list before drawing its menu, but the picker needs only the content.
-		expect(html).toContain("FREE BUILD SITE");
-		expect(html).toContain("Auction Lot");
+		expect(html).toContain("ui-title-cabinet");
+		expect(html).not.toContain("FREE BUILD SITE");
+		expect(html).not.toContain("Auction Lot");
 	});
 });

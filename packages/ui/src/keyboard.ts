@@ -137,6 +137,15 @@ export function useHudKeyboard(store: GameStore, toggles: { toggleDrawer: (id: D
 			if (blockedRef.current() && !menu.isOpen()) return;
 			// Typing in a field ignores hotkeys, except Esc while the menu is open (it must always close).
 			if (typing(e.target) && !(menu.isOpen() && e.key === "Escape")) return;
+			if (e.key === " " && e.target instanceof HTMLButtonElement && e.target.matches(":focus-visible")) return;
+			if (e.key === "Tab" && !e.shiftKey && !menu.isOpen() && e.target === document.body) {
+				const target = document.querySelector<HTMLElement>("[data-lesson-place], button[data-lesson-pulse], [data-lesson-next]");
+				if (target && target.getClientRects().length) {
+					e.preventDefault();
+					target.focus();
+					return;
+				}
+			}
 			if (runKey(store, e.key, env)) e.preventDefault();
 		};
 		window.addEventListener("keydown", onKey);

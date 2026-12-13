@@ -51,6 +51,10 @@ export function CursorHint({ state }: { state: GameState }) {
 		const move = (e: PointerEvent): void => {
 			const n = el.current;
 			if (!n) return;
+			if (e.target instanceof Element && e.target.closest(".aitower-hud")) {
+				n.style.opacity = "0";
+				return;
+			}
 			n.style.transform = `translate(${e.clientX + 18}px, ${e.clientY + 20}px)`;
 			n.style.opacity = "1";
 		};

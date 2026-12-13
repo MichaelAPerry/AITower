@@ -195,11 +195,6 @@
 	letter-spacing: 0.06em;
 	color: var(--text);
 }
-.aitower-hud .ui-menu-pane .ui-form-head span:last-child {
-	font: var(--m-text) / 1 var(--f-display);
-	letter-spacing: 0.16em;
-	color: var(--accent-2);
-}
 .aitower-hud .ui-menu-scroll {
 	flex: 1;
 	min-height: 0;

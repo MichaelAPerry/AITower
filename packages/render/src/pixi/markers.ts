@@ -37,7 +37,7 @@ export class GhostLayer {
 	private dirty = true;
 	private floorMax = Number.NaN;
 
-	constructor(private readonly content: ContentDB) {
+	constructor(private readonly content: ContentDB, private readonly lesson = false) {
 		this.body.alpha = 0.85;
 		this.label.visible = false;
 		this.label.anchor.set(0, 0.5);
@@ -55,7 +55,7 @@ export class GhostLayer {
 	update(view: SimView, t: number): void {
 		if (view.floorMax !== this.floorMax) this.dirty = true;
 		if (this.dirty) this.rebuild(view);
-		this.root.alpha = 0.8 + 0.2 * Math.sin(t * 6);
+		this.root.alpha = this.lesson ? 1 : 0.8 + 0.2 * Math.sin(t * 6);
 	}
 
 	private rebuild(view: SimView): void {
@@ -115,6 +115,10 @@ export class GhostLayer {
 			this.stamp.position.set((minX + maxX) / 2, (minY + maxY) / 2);
 			this.stamp.visible = true;
 		}
+		if (this.lesson) {
+			// A steady gold frame distinguishes the target from the moving cyan preview.
+			for (const offset of [0, 1]) box(g, minX - offset, minY - offset, maxX - minX + offset * 2, maxY - minY + offset * 2, 0xffd75e, 1);
+		}
 		if (gh.label) {
 			// Paper requisition tag above the first cell.
 			this.label.text = gh.label;
@@ -123,7 +127,7 @@ export class GhostLayer {
 			const ty = floorTop(view, first.floor) - 18;
 			const tw = Math.ceil(this.label.width) + 6;
 			px(this.tag, tx - 1, ty - 1, tw + 2, 18, BRASS.line);
-			px(this.tag, tx, ty, tw, 16, gh.valid ? T.paper : lt(T.paper, 0.1));
+			px(this.tag, tx, ty, tw, 16, this.lesson ? 0xffd75e : gh.valid ? T.paper : lt(T.paper, 0.1));
 			px(this.tag, tx, ty, tw, 1, lt(T.paper, 0.5));
 			px(this.tag, tx + 1, ty + 1, 1, 1, BRASS.mid);
 			this.label.position.set(tx + 4, ty + 8);

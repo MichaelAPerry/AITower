@@ -332,6 +332,8 @@ export function LessonsPane({ store, menu, onReplaced, fromTitle, content }: Pan
 		store.newGame(undefined, scenario);
 		onReplaced?.();
 		menu.close();
+		// Discard the previous game’s speed, including a running Free Build.
+		store.setSpeed(0);
 	};
 	if (!content) return <p>Lessons are not available here.</p>;
 	return (

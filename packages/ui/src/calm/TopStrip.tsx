@@ -100,7 +100,7 @@ export function TopStrip({ store, content, state, openMenu, ui, setUi }: PanelPr
 					<i style={{ width: `${Math.round(cl.frac * 100)}%` }} />
 				</span>
 			</div>
-			{view.sandbox && (
+			{view.sandbox && !view.lesson && (
 				<div className="ui-chip ui-sandbox" title={SANDBOX_TITLE} role="status">
 					<span className="ui-ic-label">
 						<PixelIcon name="sandbox" />

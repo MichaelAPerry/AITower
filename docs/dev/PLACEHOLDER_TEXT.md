@@ -412,3 +412,19 @@ The relationship numbers are gone, so the story scenes whose choices only moved 
 - Removed achievements: "Someone You Trust" and "The Whole Crew".
 - Pressing a click on an item shows nothing; if the cash is not there, the Yes of the tenth-day scene shows the notice "Needs $1,000,000" and stays on the choice.
 - New achievements, one per off-duty portrait unlock (placeholder names and texts, listed in `docs/ACHIEVEMENTS_TEXT.md`): Green Thumb (Bea), Fish Person (Mel), Barista Bonus (Cass), Fully Licensed (Luci). Earned when that upgrade is bought; the bed portraits still need all of them plus all four eggs.
+
+## Astra UI · manual keys
+
+- `title.lesson` (TitleScreen.tsx): your first rack · 4 min
+- `title.new` (TitleScreen.tsx): choose a site
+- `title.keys` (TitleScreen.tsx): ↑ ↓ Select · Enter Start
+- `title.start` (TitleScreen.tsx): Start at {site}
+- `title.return` (TitleScreen.tsx): Back
+- `lesson.category` (LessonLayer.tsx): Open {category}
+- `lesson.pick` (LessonLayer.tsx): Choose {item}
+- `lesson.pipe` (LessonLayer.tsx): Coolant conduit
+- `lesson.place` (LessonLayer.tsx): Click the gold outline or choose Build here
+- `lesson.drag` (LessonLayer.tsx): Drag along the marked pipe
+- `lesson.build` (LessonLayer.tsx): Build here
+- `lesson.exit` (LessonLayer.tsx): Leave this lesson and start Free Build?
+- `controls.pad` (menu/controls.ts): Controller / D-pad / Move through controls / A / B / Select · Back / X / Focus the highlighted lesson control

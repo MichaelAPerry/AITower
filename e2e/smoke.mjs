@@ -106,6 +106,11 @@ async function run(url) {
 		await ready();
 		await page.getByRole("button", { name: /START LESSON 1/ }).waitFor();
 		assert((await page.getByRole("button", { name: /FREE BUILD/ }).count()) === 1, "the title offers Free Build next to the lesson");
+		await page.getByRole("button", { name: /FREE BUILD/ }).click();
+		await page.locator("[data-scenario=starter]").waitFor();
+		assert(await page.locator("[data-scenario]").count() > 1, "Free Build offers the site picker");
+		await page.keyboard.press("Escape");
+		await page.locator("[data-scenario]").first().waitFor({ state: "detached" });
 		assert((await page.getByText("Restart tutorial").count()) === 0 && (await page.locator(".ui-coach").count()) === 0, "the old tutorial is gone");
 		await page.getByRole("button", { name: /ACHIEVEMENTS/ }).click();
 		await page.locator(".ach-list").waitFor();
@@ -200,6 +205,13 @@ async function run(url) {
 		await page.locator("[data-lesson-next]").click();
 		await page.waitForFunction(() => window.aitower.store.get().view.lesson?.id === "earn_your_keep");
 		assert((await lessonState()).status === "active", "Next lesson starts Lesson 2");
+		// Replay through the list must also wait for Play, even after a running lesson.
+		await page.goto(url);
+		await ready();
+		await page.getByRole("button", { name: /LESSONS/ }).click();
+		await page.locator('[data-start-lesson="first_watt"]').click();
+		await page.locator("[data-lesson-goal]").waitFor();
+		assert((await lessonState()).speed === 0, "lesson list replay waits for the player");
 		log("Next lesson started Lesson 2");
 		// Lesson 4 from the lesson list: the Trees-panel step completes when the panel is opened.
 		await page.goto(url, { waitUntil: "load" });

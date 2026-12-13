@@ -32,6 +32,7 @@ import { lessonActive } from "./lessons/lessons";
 import { AdvisorStrip } from "./advisors/AdvisorStrip";
 import { useGameState, useViewport } from "./hooks";
 import { useHudKeyboard } from "./keyboard";
+import { useGamepad } from "./gamepad";
 import { createMenuController } from "./menu/menuController";
 import { newSaveError } from "./menu/slots";
 import { type MenuSection, SystemMenu } from "./menu/SystemMenu";
@@ -67,6 +68,7 @@ export interface HudProps {
 
 /** The whole HUD, absolutely positioned over the world canvas; empty areas let pointer events through. */
 export function Hud({ store, content, title }: HudProps) {
+	useGamepad();
 	const state = useGameState(store);
 	const [ui, setUiState] = useState<UiState>({ drawer: null, paletteOpen: false, focusJobId: null, alertsSeenTick: -1, paletteTab: "rack", financeTab: "ledger" });
 	const setUi = useCallback((patch: Partial<UiState>) => setUiState((u) => ({ ...u, ...patch })), []);
@@ -245,7 +247,7 @@ export function Hud({ store, content, title }: HudProps) {
 			<TopStrip {...props} />
 			<HelpLayer ui={ui} setUi={setUi} scale={scale} />
 			<div className="ui-center">
-				{!lesson.active && <GoalsCard state={state} content={content} />}
+				{!lesson.active && <GoalsCard state={state} content={content} setUi={setUi} />}
 				{!lesson.active && <NextChip {...props} />}
 				{lesson.layer}
 				<Toasts content={content} state={state} />
@@ -258,7 +260,7 @@ export function Hud({ store, content, title }: HudProps) {
 				<div className="ui-right">
 					{rightPanelFor({ paletteOpen: ui.paletteOpen, hovering: !!ui.buildHover, selected: !!state.selection }) === "build" ? <BuildInspector {...props} /> : <Inspector {...props} />}
 				</div>
-				{!titleOpen && !crawl && !over && <AdvisorStrip {...props} teacher={lesson.teacher} teacherAdvisor={lesson.advisor} />}
+				{!titleOpen && !crawl && !over && (!state.view.lesson || state.view.lesson.status === "active") && <AdvisorStrip {...props} teacher={lesson.teacher} teacherAdvisor={lesson.advisor} />}
 				<DrawerTabs ui={ui} setUi={setUi} content={content} state={state} />
 				<Drawer {...props} />
 			</div>

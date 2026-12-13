@@ -1,6 +1,8 @@
 import type { AdvisorId, ContentDB, LessonDef } from "@aitower/content";
 import { type GameState, type GameStore, recordLesson, stepsOnRight } from "@aitower/shared";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { CATEGORY_LABEL } from "../build/plain";
+import { pushNotice } from "../notices";
 import { ADVISORS } from "../advisors/advisors";
 import { awardsAllowed } from "../achievements/AchievementToast";
 import { awardFor } from "../achievements/achievements";
@@ -8,7 +10,7 @@ import { publishAwards } from "../achievements/awardBus";
 import { Say } from "../advisors/AdvisorStrip";
 import { Portrait } from "../advisors/Portrait";
 import type { PanelProps, UiState } from "../components/context";
-import { type Ack, articleTitle, baselineAck, goalModel, lessonDefOf, lessonTotal, nextLessonOf, pendingMessage, resultModel, slotGhost, stepOf, stepPulse, waitMet } from "./lessons";
+import { type Ack, articleTitle, baselineAck, goalModel, lessonDefOf, lessonTotal, nextLessonOf, pendingMessage, resultModel, lessonTarget, stepOf, stepPulse, waitMet } from "./lessons";
 import { useViewport } from "../hooks";
 import { densityFor, effectiveHudScale } from "../settings";
 import "./lessons.css";
@@ -116,11 +118,14 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 
 	// Keep the blueprint on its own layer while the tool preview follows the pointer.
 	const current = lv?.current;
+	const target = lessonTarget(content, view);
+	const anchor = target?.cells[0]?.x;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: blueprint geometry only changes with the step or its anchor
 	useEffect(() => {
 		if (!def || !active || !enabled || current === undefined) return;
-		store.setLessonGhost?.(slotGhost(def, { current, status: "active" }, content));
+		store.setLessonGhost?.(target);
 		return () => store.setLessonGhost?.(null);
-	}, [store, def, current, active, enabled, content]);
+	}, [store, def, current, active, enabled, anchor]);
 	const curStep = def && lv && active ? def.steps[lv.current] : undefined;
 	// The sim cannot see the UI, so the UI reports what the step waits for (a panel opened, a speed chosen, an overlay shown)
 	// by marking the tip `les:<step id>`; the step's `when` reads it (metric `tips`).
@@ -160,18 +165,32 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 	const adv = ADVISORS[speaker];
 	const handbookTarget = step?.handbook ?? def.handbook[0];
 	const openHandbook = (id: string): void => setUi({ drawer: "handbook", encyId: id, paletteOpen: false, buildHover: null });
+	const item = step?.slot && content.facilities[step.slot.defId];
+	const category = item?.category ?? "structure";
+	const picking = ui.paletteOpen && ui.paletteTab === category;
+	const cue = !step?.slot ? step?.text : ready ? (item ? "Click the gold outline or choose Build here" : "Drag along the marked pipe") : picking ? `Choose ${item?.name ?? "Coolant conduit"}` : `Open ${CATEGORY_LABEL[category]}`;
+	const placeMarked = () => {
+		if (!target || !ready) return;
+		const { floor, x } = target.cells[0];
+		const result = tool.kind === "conduit"
+			? store.dispatch({ type: "buildConduit", layer: tool.layer, cells: target.cells })
+			: tool.kind === "place" && store.dispatch({ type: "place", defId: tool.defId, floor, x });
+		if (result && !result.ok) pushNotice({ text: result.reason, severity: "warn", key: "lesson-build" });
+	};
 	const last = msg ? msg.n === msg.of : false;
 
 	const teacher = active ? (
 		<div className="adv-tip les-teacher" style={{ ["--adv" as string]: adv.color }} data-lesson-teacher>
 			<b className="adv-who">{adv.first}</b>
 			<div className="adv-body">
-				<p className="adv-text">
-					<Say text={msg ? msg.line : (step?.text ?? def.goal)} />
+				<p className="adv-text" aria-live="polite">
+					{step?.slot && <strong className="les-cue">{cue}</strong>}
+					{(msg || !step?.slot) && <Say text={msg ? msg.line : (step?.text ?? def.goal)} />}
 				</p>
 				<span className="adv-acts">
+					{ready && target && <button type="button" className="ui-btn is-on" data-lesson-place onClick={placeMarked}>Build here</button>}
 					{msg && (
-						<button type="button" className="ui-btn is-on adv-go" data-lesson-continue onClick={cont}>
+						<button type="button" className="ui-btn adv-go" data-lesson-continue onClick={cont}>
 							{last ? "Got it" : "Next"}
 						</button>
 					)}
@@ -190,7 +209,7 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 		<>
 			{active && (
 				<div className="les-dock" style={{ alignItems: curStep && stepsOnRight(def, curStep) ? "flex-end" : undefined }}>
-					<GoalBar def={def} lv={lv} total={lessonTotal(content)} onSkip={onFreeBuild} onHandbook={() => handbookTarget && openHandbook(handbookTarget)} />
+					<GoalBar def={def} lv={lv} total={lessonTotal(content)} onSkip={() => { if (window.confirm("Leave this lesson and start Free Build?")) onFreeBuild(); }} onHandbook={() => handbookTarget && openHandbook(handbookTarget)} />
 					<Steps content={content} def={def} lv={lv} onHandbook={openHandbook} tight={tight} />
 				</div>
 			)}
@@ -228,7 +247,7 @@ function GoalBar({ def, lv, total, onSkip, onHandbook }: { def: LessonDef; lv: N
 					<span className="les-goal-text">{def.goal}</span>
 				</div>
 				{def.meter && (
-					<div className={`les-meter tone-${g.tone}`} role="img" aria-label={`Load ${Math.round(g.loadKw)} kilowatts of ${Math.round(g.capacityKw)} kilowatts capacity`}>
+					<div className={`les-meter tone-${g.capacityKw ? g.tone : "empty"}`} role="img" aria-label={`Load ${Math.round(g.loadKw)} kilowatts of ${Math.round(g.capacityKw)} kilowatts capacity`}>
 						<div className="les-meter-line">
 							<span>
 								<span className="ui-label">LOAD</span> <b>{Math.round(g.loadKw)} kW</b>
@@ -244,7 +263,7 @@ function GoalBar({ def, lv, total, onSkip, onHandbook }: { def: LessonDef; lv: N
 							</span>
 						</div>
 						<div className="les-bar">
-							<i style={{ width: `${Math.round(g.frac * 100)}%` }} />
+							<i style={{ width: `${g.capacityKw ? Math.round(g.frac * 100) : 0}%` }} />
 						</div>
 					</div>
 				)}

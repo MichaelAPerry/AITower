@@ -5,6 +5,7 @@
  */
 import type { AdvisorId, ContentDB, LessonDef, LessonStep } from "@aitower/content";
 import type { LessonView, SimView } from "@aitower/sim";
+import { slotGhost } from "@aitower/shared";
 import type { Tab } from "../build/plain";
 import { termById } from "../glossary/terms";
 import { buildChapters } from "../handbook/chapters";
@@ -121,7 +122,22 @@ export function waitMet(step: Pick<LessonStep, "panel" | "wait"> | undefined, no
 	}
 }
 
-export { slotGhost } from "@aitower/shared";
+export { slotGhost };
+
+/** The growth exercise asks for a pair. Move the mark one rack along after the first placement. */
+export function lessonTarget(content: ContentDB, view: Pick<SimView, "lesson" | "facilities">) {
+	const lv = view.lesson;
+	const def = lv && content.lessons.find((l) => l.id === lv.id);
+	if (!lv || !def) return null;
+	const ghost = slotGhost(def, lv, content);
+	if (ghost && def.id === "grow_the_tower" && def.steps[lv.current]?.id === "racks") {
+		const first = ghost.cells[0];
+		if (view.facilities.some((f) => f.floor === first.floor && f.x === first.x && f.defId === ghost.defId)) {
+			ghost.cells = ghost.cells.map((c) => ({ ...c, x: c.x + ghost.cells.length }));
+		}
+	}
+	return ghost;
+}
 
 /** Selectors (inside the HUD) of what to pulse for the current step: the category, then the card. */
 export function pulseTargets(def: LessonDef, lv: LessonView, content: ContentDB, ui: { paletteOpen: boolean; paletteTab: string }): string[] {

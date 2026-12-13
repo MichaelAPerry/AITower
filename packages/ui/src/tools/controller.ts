@@ -1,6 +1,7 @@
 import type { ContentDB } from "@aitower/content";
 import type { CellRef, CommandResult, ConduitLayer, SimCommand, SimView } from "@aitower/sim";
 import { type CellPointerEvent, type GameStore, type Ghost, type Tool, cellIndex, inBounds } from "@aitower/shared";
+import { lessonTarget } from "../lessons/lessons";
 import { fmtMoney } from "../format";
 import { type Notice, pushNotice } from "../notices";
 import { cellKey, footprint, lPath, liftSpan, sameCell, slabSpan } from "./geometry";
@@ -127,9 +128,15 @@ export function createToolController(store: GameStore, content: ContentDB, opts:
 		const key = toolKey(tool);
 		if (key !== lastTool) {
 			drag = null;
+			hover = null;
 			lastTool = key;
 		}
-		const cell = e.cell && inBounds(view, e.cell.x, e.cell.floor) ? e.cell : null;
+		let cell = e.cell && inBounds(view, e.cell.x, e.cell.floor) ? e.cell : null;
+		// Hover and click share an anchor over the entire marked footprint.
+		if (cell && view.lesson && tool.kind === "place") {
+			const target = lessonTarget(content, view);
+			if (target?.defId === tool.defId && target.cells.some((c) => sameCell(c, cell))) cell = target.cells[0];
+		}
 
 		// Right click (without dragging) → back to select.
 		if (e.button === RIGHT) {

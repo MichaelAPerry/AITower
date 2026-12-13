@@ -91,7 +91,7 @@ export function StoryScene({ store, decision: d, reduced }: { store: GameStore; 
 		if (phase.kind === "choose") {
 			if (e.key === "ArrowDown") setSel((s) => (s + 1) % d.choices.length);
 			else if (e.key === "ArrowUp") setSel((s) => (s + d.choices.length - 1) % d.choices.length);
-			else if (e.key === "Enter" || e.key === " ") choose(d.choices[sel].id);
+			else if (e.key === "Enter" || e.key === " ") choose((e.target as HTMLElement).closest<HTMLElement>("[data-choice]")?.dataset.choice ?? d.choices[sel].id);
 			else if (/^[1-9]$/.test(e.key) && d.choices[Number(e.key) - 1]) choose(d.choices[Number(e.key) - 1].id);
 			else return;
 		} else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") advance();
@@ -141,7 +141,7 @@ export function StoryScene({ store, decision: d, reduced }: { store: GameStore; 
 					<ul className="vn-choices">
 						{d.choices.map((c, i) => (
 							<li key={c.id}>
-								<button type="button" className={`vn-choice ${i === sel ? "is-sel" : ""}`} data-choice={c.id} onMouseEnter={() => setSel(i)} onClick={() => choose(c.id)}>
+								<button type="button" className={`vn-choice ${i === sel ? "is-sel" : ""}`} data-choice={c.id} onFocus={() => setSel(i)} onMouseEnter={() => setSel(i)} onClick={() => choose(c.id)}>
 									<span className="vn-cursor" aria-hidden="true">
 										▶
 									</span>

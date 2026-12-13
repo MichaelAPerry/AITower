@@ -520,3 +520,85 @@
 .aitower-hud .les-teacher .adv-link {
 	text-align: left;
 }
+
+/* Keep the playing surface quiet. Only interactive chips need a frame. */
+.aitower-hud .ui-strip :is(.ui-clock, .ui-cash, .ui-perhour) {
+	border: none;
+	background: none;
+	box-shadow: none;
+}
+.aitower-hud .ui-strip .ui-speeds .ui-speed.is-on {
+	background: var(--accent);
+	color: var(--bg);
+}
+.aitower-hud .ui-strip .ui-speeds .ui-speed[data-tut="speed-0"].is-on {
+	background: var(--warn);
+}
+.aitower-hud .ui-goal-title.adv-link {
+	text-align: left;
+	font: inherit;
+	color: var(--accent);
+}
+.aitower-hud .adv-scrim .adv-vn-figure {
+	height: auto;
+	width: min(30%, 360px);
+	align-self: center;
+}
+.aitower-hud .les-cue {
+	display: block;
+	color: var(--money);
+	margin-bottom: 4px;
+}
+.aitower-hud .les-teacher .adv-acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+.aitower-hud .les-teacher .adv-go {
+	color: var(--accent);
+}
+.aitower-hud .les-teacher [data-lesson-place] {
+	width: 100%;
+	background: var(--money);
+	color: var(--bg);
+}
+.aitower-hud .les-goal-acts .les-skip {
+	border-color: transparent;
+	background: transparent;
+}
+.aitower-hud.is-building.is-lesson .les-dock {
+	left: calc(var(--rail-w) + 304px + var(--gap));
+}
+.aitower-hud.is-building.is-lesson .les-steps {
+	display: none;
+}
+.aitower-hud.is-lesson .les-goal-text {
+	font: 500 var(--fs-body)/1.3 var(--f-body);
+}
+.aitower-hud .les-steps .is-now {
+	color: var(--money);
+}
+.aitower-hud .les-result-back {
+	padding: 8px 0 44px;
+	grid-template-rows: minmax(0, 1fr);
+	background: #07072a80;
+}
+.aitower-hud .les-result-back .les-result {
+	width: min(660px, calc(100% - 32px));
+	max-height: 100%;
+	overflow-y: auto;
+	background: var(--bg);
+}
+.aitower-hud .les-result-acts {
+	position: sticky;
+	bottom: 0;
+	background: var(--bg);
+	padding-block: 6px;
+}
+.aitower-hud.has-drawer .les-result-back {
+	visibility: hidden;
+}
+.aitower-hud :is(button, input, select, [tabindex="0"]):focus-visible {
+	outline: 2px solid var(--money);
+	outline-offset: -3px;
+}

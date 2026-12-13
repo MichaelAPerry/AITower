@@ -16,7 +16,7 @@ const readCollapsed = (): boolean => {
 };
 
 /** The always-visible "what now" card: the next 1 to 3 goals with progress. Replaces NEXT as the main guide. */
-export function GoalsCard({ state, content }: Pick<PanelProps, "state" | "content">) {
+export function GoalsCard({ state, content, setUi }: Pick<PanelProps, "state" | "content" | "setUi">) {
 	const ladder = goalLadder(state.view, content);
 	// Goals already done when the card first appears (a loaded game) are latched silently: no toast, no tick.
 	const latched = useRef<Set<string> | null>(null);
@@ -71,7 +71,9 @@ export function GoalsCard({ state, content }: Pick<PanelProps, "state" | "conten
 					))}
 					{goals.map((g, i) => (
 						<li key={g.id} className={`ui-goal ${i === 0 ? "is-main" : ""}`} data-goal={g.id}>
-							<span className="ui-goal-title">{g.title}</span>
+							{g.id === "contract" ? (
+								<button type="button" className="ui-goal-title adv-link" onClick={() => setUi({ drawer: "contracts", paletteOpen: false })}>{g.title} →</button>
+							) : <span className="ui-goal-title">{g.title}</span>}
 							<span className="ui-goal-num">{g.progress}</span>
 							<span className="ui-goal-bar" role="progressbar" tabIndex={-1} aria-valuemin={0} aria-valuemax={g.need} aria-valuenow={Math.round(g.have)} aria-label={g.title}>
 								<i style={{ width: `${Math.round((g.have / g.need) * 100)}%` }} />

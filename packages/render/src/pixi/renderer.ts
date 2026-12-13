@@ -132,7 +132,7 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 	const juice = new Juice(content);
 	const arrows = new Arrows(content);
 	const overlays = new Overlays(content);
-	const blueprint = new GhostLayer(content);
+	const blueprint = new GhostLayer(content, true);
 	const ghost = new GhostLayer(content);
 	const selectionG = new Graphics();
 	world.addChild(

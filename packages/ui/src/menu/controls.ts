@@ -42,4 +42,9 @@ export const CONTROLS: ControlGroup[] = [
 			{ keys: ["Wheel"], what: "Zoom toward the cursor" },
 		],
 	},
+	{ title: "Controller", rows: [
+		{ keys: ["D-pad"], what: "Move through controls" },
+		{ keys: ["A", "B"], what: "Select · Back" },
+		{ keys: ["X"], what: "Focus the highlighted lesson control" },
+	] },
 ];

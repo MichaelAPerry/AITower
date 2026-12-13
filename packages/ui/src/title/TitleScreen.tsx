@@ -34,6 +34,7 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 	const root = useRef<HTMLDivElement>(null);
 	const { saves } = useSaves(store, state.saveStatus.lastSavedAt);
 	const cards = content ? scenarioCards(content) : [];
+	const [choosing, setChoosing] = useState(false);
 	const [picked, setPicked] = useState<string | null>(null);
 	const scenarioId = content ? validScenario(content, picked) : undefined;
 	// A sandbox site opens paused (the crawl ends without starting the clock).
@@ -96,8 +97,9 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only the arrival of the saves and the menu closing matter
 	useEffect(() => {
 		if (!saves || menuOpen || !root.current) return;
-		focusables(root.current)[0]?.focus();
-	}, [!!saves, menuOpen]);
+		const target = choosing ? root.current.querySelector<HTMLElement>("[aria-checked=true]") : focusables(root.current)[0];
+		target?.focus();
+	}, [!!saves, menuOpen, choosing]);
 
 	const items = saves ? titleItems(saves) : [];
 	const auto = saves?.find((s) => s.id === "auto");
@@ -112,6 +114,7 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 				onStart({ lesson: true });
 			} else openMenu("lessons");
 		} else if (item === "new") {
+			if (!choosing && showPicker(cards)) return setChoosing(true);
 			startGame(store, { kind: "new", scenarioId, crawl: true });
 			onStart({ newGame: true, run: !sandboxPick });
 		} else openMenu(item);
@@ -120,11 +123,12 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 	const onKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
 		e.stopPropagation();
 		if (e.key === "Escape") {
+			setChoosing(false);
 			e.preventDefault();
 			return;
 		}
 		if (!root.current) return;
-		const dir = e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey) ? 1 : e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey) ? -1 : 0;
+		const dir = e.key === "ArrowDown" || e.key === "ArrowRight" || (e.key === "Tab" && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" || (e.key === "Tab" && e.shiftKey) ? -1 : 0;
 		if (!dir) return;
 		e.preventDefault();
 		const els = focusables(root.current);
@@ -142,14 +146,14 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 						<img className="ui-title-logo" src={TITLE_LOGO.src} alt="" draggable={false} data-title-logo />
 					</div>
 				)}
-				<span className="ui-title-sign">{saves ? backdropCaption(titleBackdrop(saves)) : "COMPUTE AUTHORITY"}</span>
+				{saves && titleBackdrop(saves).kind === "save" && <span className="ui-title-sign">{backdropCaption(titleBackdrop(saves))}</span>}
 			</div>
 			{endings.length > 1 && (
 				<button type="button" className="ui-title-switch" data-title-switch onClick={() => setShownEnding(nextTitleEnding(endings, ending))} aria-label="Switch ending picture">
 					◀ ▶ ENDING {ending ? endings.indexOf(ending) + 1 : 1}/{endings.length}
 				</button>
 			)}
-			<div className="ui-title-cabinet ui-panel" role="dialog" aria-modal="true" aria-label="AItower title screen">
+			{!choosing && <div className="ui-title-cabinet ui-panel" role="dialog" aria-modal="true" aria-label="AItower title screen">
 				<div className="ui-title-plate">
 					<span className="ui-title-brand">
 						AI<b>TOWER</b>
@@ -171,8 +175,8 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 										{item === "load" && <span className="ui-title-detail">{saves.length} saved</span>}
 										{item === "achievements" && <span className="ui-title-detail">{counter(loadProfile())} {achievementContent.ui.titleDetail}</span>}
 										{item === "credits" && <span className="ui-title-detail">{achievementContent.ui.creditsDetail}</span>}
-										{item === "lesson" && <span className="ui-title-detail">{lessonDone ? "replay or pick one" : "build a rack · 4 min · recommended"}</span>}
-										{item === "new" && <span className="ui-title-detail">{bonus > 0 ? `sandbox sites · +${fmtMoney(bonus)} head start` : "sandbox sites, no teacher"}</span>}
+										{item === "lesson" && <span className="ui-title-detail">{lessonDone ? "replay or pick one" : "your first rack · 4 min"}</span>}
+										{item === "new" && <span className="ui-title-detail">{bonus > 0 ? `sandbox sites · +${fmtMoney(bonus)} head start` : "choose a site"}</span>}
 									</button>
 								</li>
 							))}
@@ -180,10 +184,10 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 					)}
 				</div>
 				<div className="ui-title-foot">
-					<span className="ui-dymo">ENTER OR CLICK TO PROCEED</span>
+					<span className="ui-dymo">↑ ↓ Select · Enter Start</span>
 				</div>
-			</div>
-			{showPicker(cards) && (
+			</div>}
+			{choosing && (
 				<fieldset className="ui-title-sites">
 					<legend className="ui-dymo">FREE BUILD SITE</legend>
 					<div className="ui-title-cards" role="radiogroup" aria-label="Scenario">
@@ -198,6 +202,10 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 								<span className="ui-title-card-desc">{c.description}</span>
 							</button>
 						))}
+					</div>
+				<div className="ui-title-actions">
+						<button type="button" className="ui-btn is-on" onClick={() => pick("new")}>Start at {cards.find((c) => c.id === scenarioId)?.name}</button>
+						<button type="button" className="ui-btn" onClick={() => setChoosing(false)}>Back</button>
 					</div>
 				</fieldset>
 			)}

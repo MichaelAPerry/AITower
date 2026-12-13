@@ -39,7 +39,7 @@
 	position: absolute;
 	inset: 0 0 auto 0;
 	height: var(--strip-h);
-	z-index: 5;
+	z-index: 10;
 	display: flex;
 	align-items: center;
 	gap: calc(var(--gap) * 1.5);
@@ -99,7 +99,7 @@
 	box-sizing: border-box;
 	width: 32px;
 	padding: 0;
-	height: 28px;
+	height: 40px;
 	border-radius: var(--radius-sm);
 	background: var(--housing-hi);
 	border: 1px solid var(--panel-edge);
