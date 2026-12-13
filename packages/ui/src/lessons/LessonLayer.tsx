@@ -1,6 +1,6 @@
 import type { AdvisorId, ContentDB, LessonDef } from "@aitower/content";
-import { type GameState, type GameStore, recordLesson } from "@aitower/shared";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type GameState, type GameStore, recordLesson, stepsOnRight } from "@aitower/shared";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ADVISORS } from "../advisors/advisors";
 import { awardsAllowed } from "../achievements/AchievementToast";
 import { awardFor } from "../achievements/achievements";
@@ -16,7 +16,7 @@ import "./lessons.css";
 const HL = "data-lesson-pulse";
 
 /** Pulse exactly the elements the current step points at. */
-function syncPulse(selectors: string[]): void {
+function syncPulse(selectors: string[]): Element | undefined {
 	const root = document.querySelector(".aitower-hud");
 	if (!root) return;
 	const want = new Set<Element>();
@@ -26,6 +26,8 @@ function syncPulse(selectors: string[]): void {
 	}
 	for (const el of root.querySelectorAll(`[${HL}]`)) if (!want.has(el)) el.removeAttribute(HL);
 	for (const el of want) if (!el.hasAttribute(HL)) el.setAttribute(HL, "");
+	// Prefer the action inside an open panel to the tab that opened it.
+	return [...want].reverse().find((el) => el.getClientRects().length > 0);
 }
 
 export interface LessonArgs {
@@ -60,7 +62,8 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 	const def = lessonDefOf(content, view);
 	// Tight windows start with the checklist folded to the current step.
 	const viewport = useViewport();
-	const tight = densityFor(viewport.width, viewport.height, effectiveHudScale(state.settings, viewport.width, viewport.height)) !== "normal";
+	const scale = effectiveHudScale(state.settings, viewport.width, viewport.height);
+	const tight = densityFor(viewport.width, viewport.height, scale) !== "normal";
 	const [ack, setAck] = useState<Ack>({});
 	const lastTick = useRef(-1);
 	const seeded = useRef(false);
@@ -111,25 +114,13 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 		prevStep.current = stepId;
 	}, [stepId]);
 
-	// The blueprint slot and the pulse on the next thing to click.
-	const ghost = useMemo(() => (def && lv && enabled ? slotGhost(def, lv, content) : null), [def, lv, content, enabled]);
-	const ghostKey = ghost ? JSON.stringify(ghost) : null;
-	const tool = state.tool;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: re-apply when the slot or the armed tool changes
+	// Keep the blueprint on its own layer while the tool preview follows the pointer.
+	const current = lv?.current;
 	useEffect(() => {
-		if (!ghost) return;
-		// While the pointer is over the world the tool's own ghost follows it; otherwise the slot stays marked.
-		const apply = (): void => {
-			const over = document.querySelector("canvas")?.matches(":hover");
-			if (!over) store.setGhost(ghost);
-		};
-		apply();
-		const iv = setInterval(apply, 350);
-		return () => {
-			clearInterval(iv);
-			store.setGhost(null);
-		};
-	}, [ghostKey, tool.kind === "place" ? tool.defId : tool.kind]);
+		if (!def || !active || !enabled || current === undefined) return;
+		store.setLessonGhost?.(slotGhost(def, { current, status: "active" }, content));
+		return () => store.setLessonGhost?.(null);
+	}, [store, def, current, active, enabled, content]);
 	const curStep = def && lv && active ? def.steps[lv.current] : undefined;
 	// The sim cannot see the UI, so the UI reports what the step waits for (a panel opened, a speed chosen, an overlay shown)
 	// by marking the tip `les:<step id>`; the step's `when` reads it (metric `tips`).
@@ -139,12 +130,14 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 	useEffect(() => {
 		if (waited && tipId && enabled) store.dispatch({ type: "markTip", tipId });
 	}, [waited, tipId, enabled]);
-	const pulse = def && lv && enabled ? stepPulse(def, lv, content, ui).join("|") : "";
+	const tool = state.tool;
+	const armed = tool.kind === "place" ? tool.defId : tool.kind === "conduit" ? `conduit-${tool.layer}` : null;
+	const ready = armed !== null && armed === curStep?.slot?.defId;
+	// Once armed, clear the catalog and build inspector off the marked cells. Reopening is still allowed.
 	useEffect(() => {
-		syncPulse(pulse ? pulse.split("|") : []);
-		return () => syncPulse([]);
-	}, [pulse]);
-
+		if (ready) setUi({ paletteOpen: false, buildHover: null });
+	}, [ready, setUi]);
+	const pulse = def && lv && enabled && !ready ? stepPulse(def, lv, content, ui).join("|") : "";
 	// A finished lesson stops the clock and records its completion once.
 	const done = lv && lv.status !== "active" ? `${lv.id}:${lv.status}:${lv.endTick}` : null;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: once per finish
@@ -196,12 +189,12 @@ export function useLesson({ store, content, state, ui, setUi, enabled, onFreeBui
 	const layer = enabled ? (
 		<>
 			{active && (
-				<div className="les-dock">
+				<div className="les-dock" style={{ alignItems: curStep && stepsOnRight(def, curStep) ? "flex-end" : undefined }}>
 					<GoalBar def={def} lv={lv} total={lessonTotal(content)} onSkip={onFreeBuild} onHandbook={() => handbookTarget && openHandbook(handbookTarget)} />
 					<Steps content={content} def={def} lv={lv} onHandbook={openHandbook} tight={tight} />
 				</div>
 			)}
-			{active && <PulseArrow />}
+			{pulse && <PulseArrow pulse={pulse} scale={scale} />}
 			{!active && <LessonResult content={content} def={def} lv={lv} firstTime={firstTime} openHandbook={openHandbook} onReplay={() => onReplay(def.scenario)} onNext={onReplay} onFreeBuild={onFreeBuild} />}
 		</>
 	) : null;
@@ -227,42 +220,44 @@ function GoalBar({ def, lv, total, onSkip, onHandbook }: { def: LessonDef; lv: N
 	}, []);
 	return (
 		<section className="les-goal ui-glass" aria-label="Lesson goal" data-lesson-goal ref={box}>
-			<div className="les-goal-head">
-				<span className="ui-label">
-					LESSON {def.number} OF {total} · {def.title.toUpperCase()}
-				</span>
-				<span className="les-goal-text">{def.goal}</span>
-			</div>
-			{def.meter && (
-			<div className={`les-meter tone-${g.tone}`} role="img" aria-label={`Load ${Math.round(g.loadKw)} kilowatts of ${Math.round(g.capacityKw)} kilowatts capacity`}>
-				<div className="les-meter-line">
-					<span>
-						<span className="ui-label">LOAD</span> <b>{Math.round(g.loadKw)} kW</b>
+			<div className="les-goal-details">
+				<div className="les-goal-head">
+					<span className="ui-label">
+						LESSON {def.number} OF {total} · {def.title.toUpperCase()}
 					</span>
-					<span>
-						<span className="ui-label">CAPACITY</span> <b>{Math.round(g.capacityKw)} kW</b>
-					</span>
-					<span>
-						<span className="ui-label">HEADROOM</span> <b>{g.capacityKw > 0 ? `${Math.round(g.headroomPct)}%` : "none"}</b>
-					</span>
-					<span>
-						<span className="ui-label">PUE</span> <b>{g.pue > 0 ? g.pue.toFixed(2) : "none"}</b>
-					</span>
+					<span className="les-goal-text">{def.goal}</span>
 				</div>
-				<div className="les-bar">
-					<i style={{ width: `${Math.round(g.frac * 100)}%` }} />
-				</div>
-			</div>
-			)}
-			{def.holdLabel && (
-				<div className="les-hold" title={def.goal}>
-					<span className="ui-label">{def.holdLabel.toUpperCase()}</span>
-					<div className="les-bar is-hold">
-						<i style={{ width: `${Math.round(g.hold * 100)}%` }} />
+				{def.meter && (
+					<div className={`les-meter tone-${g.tone}`} role="img" aria-label={`Load ${Math.round(g.loadKw)} kilowatts of ${Math.round(g.capacityKw)} kilowatts capacity`}>
+						<div className="les-meter-line">
+							<span>
+								<span className="ui-label">LOAD</span> <b>{Math.round(g.loadKw)} kW</b>
+							</span>
+							<span>
+								<span className="ui-label">CAPACITY</span> <b>{Math.round(g.capacityKw)} kW</b>
+							</span>
+							<span>
+								<span className="ui-label">HEADROOM</span> <b>{g.capacityKw > 0 ? `${Math.round(g.headroomPct)}%` : "none"}</b>
+							</span>
+							<span>
+								<span className="ui-label">PUE</span> <b>{g.pue > 0 ? g.pue.toFixed(2) : "none"}</b>
+							</span>
+						</div>
+						<div className="les-bar">
+							<i style={{ width: `${Math.round(g.frac * 100)}%` }} />
+						</div>
 					</div>
-					<small>{g.holdText}</small>
-				</div>
-			)}
+				)}
+				{def.holdLabel && (
+					<div className="les-hold" title={def.goal}>
+						<span className="ui-label">{def.holdLabel.toUpperCase()}</span>
+						<div className="les-bar is-hold">
+							<i style={{ width: `${Math.round(g.hold * 100)}%` }} />
+						</div>
+						<small>{g.holdText}</small>
+					</div>
+				)}
+			</div>
 			<div className="les-goal-acts">
 				<button type="button" className="ui-btn" onClick={onHandbook}>
 					Handbook
@@ -281,7 +276,7 @@ function Steps({ content, def, lv, onHandbook, tight }: { content: ContentDB; de
 	const open = pick ?? !tight;
 	const done = def.steps.filter((s) => lv.stepsDone.includes(s.id)).length;
 	return (
-		<section className={`les-steps ui-glass ${open ? "is-open" : "is-folded"}`} aria-label="Lesson steps" data-lesson-steps>
+		<section className={`les-steps ui-glass ${open ? "is-open" : "is-folded"}`} style={def.steps[lv.current]?.slot?.width ? { maxWidth: 280 } : undefined} aria-label="Lesson steps" data-lesson-steps>
 			<button type="button" className="les-steps-head" onClick={() => setPick(!open)} aria-expanded={open} data-lesson-steps-toggle title={open ? "Fold the list to the current step" : "Show every step"}>
 				<span className="ui-label">STEPS {Math.min(done + 1, def.steps.length)} / {def.steps.length}</span>
 				<span className="les-steps-chev" aria-hidden="true">
@@ -369,11 +364,13 @@ function LessonResult({ content, def, lv, firstTime, openHandbook, onReplay, onN
 
 /** A bouncing arrow beside whatever the step pulses, so the control is easy to find. It never blocks a click. */
 type ArrowSide = "above" | "below" | "right" | "left";
-function PulseArrow() {
+function PulseArrow({ pulse, scale }: { pulse: string; scale: number }) {
 	const [pos, setPos] = useState<{ x: number; y: number; side: ArrowSide } | null>(null);
 	useEffect(() => {
+		const selectors = pulse.split("|");
 		const measure = (): void => {
-			const el = document.querySelector(`.aitower-hud [${HL}]`);
+			// Drawers and inspectors can mount a target after the step has started.
+			const el = syncPulse(selectors);
 			const r = el?.getBoundingClientRect();
 			if (!r || r.width === 0 || r.height === 0) {
 				setPos((p) => (p ? null : p));
@@ -387,11 +384,14 @@ function PulseArrow() {
 		};
 		measure();
 		const iv = setInterval(measure, 250);
-		return () => clearInterval(iv);
-	}, []);
+		return () => {
+			clearInterval(iv);
+			syncPulse([]);
+		};
+	}, [pulse]);
 	if (!pos) return null;
 	return (
-		<div className={`les-arrow is-${pos.side}`} style={{ left: pos.x, top: pos.y }} aria-hidden="true" data-lesson-arrow>
+		<div className={`les-arrow is-${pos.side}`} style={{ left: pos.x / scale, top: pos.y / scale }} aria-hidden="true" data-lesson-arrow>
 			<span>{pos.side === "below" ? "▲" : pos.side === "right" ? "◀" : pos.side === "left" ? "▶" : "▼"}</span>
 		</div>
 	);

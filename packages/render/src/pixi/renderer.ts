@@ -3,7 +3,7 @@ import type { ContentDB } from "@aitower/content";
 import type { CellPointerEvent, Ghost, OverlayMode, Renderer, RenderOptions, Selection } from "@aitower/shared";
 import type { CellRef, SimEvent, SimView } from "@aitower/sim";
 import { Application, Container, Graphics, Sprite, Texture, TextureSource, TilingSprite } from "pixi.js";
-import { type Camera, type GridDims, cellCenter, clampCamera, floorTop, groundY, offset } from "../camera";
+import { type Camera, type GridDims, cellCenter, clampCamera, floorTop, groundY, offset, startingCamera } from "../camera";
 import { DEFAULT_ZOOM, FAC_BOTTOM, FAC_TOP, SETTLE_MS, TILE } from "../constants";
 import { Interpolator, effectiveAlpha, hashArrays } from "../interp";
 import { type HorrorStages, type LiveFx, SIGN_WORD, easeToward, horrorStages, signWord } from "../horror";
@@ -132,6 +132,7 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 	const juice = new Juice(content);
 	const arrows = new Arrows(content);
 	const overlays = new Overlays(content);
+	const blueprint = new GhostLayer(content);
 	const ghost = new GhostLayer(content);
 	const selectionG = new Graphics();
 	world.addChild(
@@ -159,6 +160,7 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 		juice.root,
 		feedback.g,
 		overlays.root,
+		blueprint.root,
 		ghost.root,
 		selectionG,
 	);
@@ -169,6 +171,7 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 	// ─── State ─────────────────────────────────────────────────────────
 	let cam: Camera = { cx: 0, cy: 0, zoom: DEFAULT_ZOOM, vw: w0, vh: h0 };
 	let grid: GridDims | null = null;
+	let resetPending = false;
 	let pendingFocus: CellRef | null = null;
 	let overlay: OverlayMode = "normal";
 	let overlayDirty = true;
@@ -374,6 +377,11 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 			}
 			const a = effectiveAlpha(alpha, now - lastTickAt, SETTLE_MS);
 
+			// The title may have saved a pre-grid camera. Wait until it has restored it.
+			if (resetPending && !titleScene) {
+				cam = startingCamera(cam, view, content, content.lessons.find((l) => l.id === view.lesson?.id));
+				resetPending = false;
+			}
 			// Camera.
 			input.tick(dt);
 			if (grid) cam = clampCamera(cam, grid);
@@ -475,6 +483,7 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 				overlays.rebuild(view, overlay, opt);
 			}
 			overlays.animate(view, overlay, t, opt);
+			blueprint.update(view, t);
 			ghost.update(view, t);
 			const rect = selectionRect(
 				view,
@@ -557,6 +566,12 @@ export async function createPixiRenderer(host: HTMLElement, content: ContentDB):
 				overlay = mode;
 				overlayDirty = true;
 			}
+		},
+		resetView() {
+			resetPending = true;
+		},
+		setLessonGhost(g) {
+			blueprint.set(g);
 		},
 		setGhost(g: Ghost | null) {
 			ghost.set(g);

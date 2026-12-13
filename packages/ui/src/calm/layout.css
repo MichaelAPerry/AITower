@@ -261,6 +261,7 @@
 
 /* ─── Lesson dock: goal bar and steps, one column right of the build bar, above the advisors ─── */
 .aitower-hud .les-dock {
+	container-type: inline-size;
 	position: absolute;
 	z-index: 4;
 	top: var(--gap);
@@ -286,20 +287,44 @@
 }
 .aitower-hud .les-dock .les-goal {
 	position: static;
+	/* Keep both actions outside the scrolling details and above the blueprint. */
+	max-height: 180px;
 	align-self: stretch;
 	flex: none;
-	flex-wrap: wrap;
-	row-gap: 6px;
 	transition: none;
 }
+.aitower-hud .les-goal-details {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	max-height: 162px; /* 180px less the goal's padding and border */
+	overflow-y: auto;
+	scrollbar-width: thin;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px calc(var(--gap) * 2);
+}
+/* A drawer can leave too little room for a separate button column. */
+@container (max-width: 460px) {
+	.aitower-hud .les-dock .les-goal {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.aitower-hud .les-goal-details {
+		flex: auto;
+	}
+	.aitower-hud .les-goal-acts {
+		flex-flow: row wrap;
+	}
+}
 .aitower-hud .les-goal-head {
-	flex: 1 1 240px;
+	flex: 1 1 260px;
 }
 .aitower-hud .les-goal-text {
 	overflow-wrap: break-word;
 }
 .aitower-hud .les-meter {
-	flex: 2 1 300px;
+	flex: 2 1 240px;
 }
 .aitower-hud .les-meter-line {
 	flex-wrap: wrap;
@@ -431,10 +456,7 @@
 	clip-path: none;
 }
 
-/* The advisor strip never grows past --adv-h: the catalog, goals and lesson dock stop above it. A long line scrolls inside it. */
-.aitower-hud.is-lesson {
-	--adv-h: 138px;
-}
+/* Outside lessons, long lines scroll inside the advisor strip. */
 .aitower-hud .adv-line {
 	max-height: calc(var(--adv-h) - 24px);
 	overflow-y: auto;
@@ -453,4 +475,48 @@
 }
 .aitower-hud .ui-menu .ui-menu-body {
 	grid-template-columns: 280px minmax(0, 1fr);
+}
+
+/* Both the catalog and the inspector stop above --adv-h. Use the full row
+   below them, with the controls alongside the line so opening Racks cannot
+   squeeze the text into the gap between the two panels. */
+.aitower-hud.is-lesson {
+	--adv-h: 162px;
+}
+.aitower-hud.is-lesson:not(.has-drawer) .adv-strip {
+	width: min(1240px, calc(100% - var(--rail-w) - var(--gap)));
+	transition: none;
+}
+.aitower-hud.is-lesson .adv-line {
+	max-height: none;
+	overflow: visible;
+	line-height: 1.2;
+}
+.aitower-hud.is-lesson .adv-bar {
+	padding: 5px 6px;
+}
+.aitower-hud.is-lesson:not(.has-drawer):not(.has-decision) .adv-faces {
+	display: grid;
+	grid-template-columns: repeat(2, auto);
+	gap: 2px;
+}
+.aitower-hud.is-lesson .adv-face {
+	padding: 0;
+	border-width: 1px;
+}
+.aitower-hud.is-lesson .adv-face .adv-portrait {
+	--portrait: 52px;
+}
+.aitower-hud .les-teacher .adv-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 180px;
+	align-items: center;
+	gap: 12px;
+	overflow-wrap: anywhere;
+}
+.aitower-hud .les-teacher .adv-text {
+	margin: 0;
+}
+.aitower-hud .les-teacher .adv-link {
+	text-align: left;
 }

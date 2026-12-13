@@ -68,8 +68,7 @@ async function boot() {
 	const tools = createToolController(store, content);
 	renderer.onPointer((e) => tools.handle(e));
 	renderer.resize(window.innerWidth, window.innerHeight);
-	// Open on the starter rack row, nudged right so the build palette doesn't cover it.
-	renderer.focus({ x: 19, floor: 0 });
+	renderer.resetView?.();
 	window.addEventListener("resize", () => renderer.resize(window.innerWidth, window.innerHeight));
 
 	// Let the camera pan the tower ends clear of whatever overlay covers that side.

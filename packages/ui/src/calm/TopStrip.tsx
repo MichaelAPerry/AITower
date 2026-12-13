@@ -3,7 +3,6 @@ import { anyAutomation, autoLampTitle } from "../automation/automation";
 import { GrowthIndex } from "../bio/GrowthIndex";
 import { Lamp } from "../components/common";
 import { PixelIcon } from "../icons/PixelIcon";
-import type { PixelIconName } from "../icons/pixelIcons";
 import type { PanelProps } from "../components/context";
 import { fmtMoney } from "../format";
 import { saveLamp } from "../menu/slots";
@@ -14,7 +13,7 @@ import { currentObjective, isProblem } from "../objective/objective";
 import { clearanceProgress, fmtRateHour, maintenanceReadout, nextDrawer, perHour } from "./calm";
 
 export const SPEEDS: Speed[] = [0, 1, 3, 10, 30];
-const SPEED_ICON: Record<Speed, PixelIconName> = { 0: "pause", 1: "play", 3: "ff", 10: "fff", 30: "skip" };
+
 
 /**
  * The one thin strip: day and clock, speed, treasury, PER HOUR, Level bar, the Singularity bars, then the badges that appear when they
@@ -46,13 +45,14 @@ export function TopStrip({ store, content, state, openMenu, ui, setUi }: PanelPr
 			</div>
 			{/* biome-ignore lint/a11y/useSemanticElements: a div group of buttons; a fieldset would bring unwanted default styling */}
 			<div className="ui-speeds" role="group" aria-label="Simulation speed" data-help="speed">
-				{SPEEDS.map((s, i) => (
-					<button key={s} type="button" data-tut={`speed-${s}`} className={`ui-speed ${speed === s ? "is-on" : ""}`} onClick={() => store.setSpeed(s)} aria-label={`${s === 0 ? "Pause" : `${s}× speed`} (key ${i + 1})`} title={`${s === 0 ? "Pause" : `${s}× speed`} (key ${i + 1})`} aria-pressed={speed === s}>
-						<span className="ui-speed-cap">
-							<PixelIcon name={SPEED_ICON[s]} />
-													</span>
-					</button>
-				))}
+				{SPEEDS.map((s, i) => {
+					const label = `${s === 0 ? "Pause" : `${s}× speed`} (key ${i + 1})`;
+					return (
+						<button key={s} type="button" data-tut={`speed-${s}`} className={`ui-speed ${speed === s ? "is-on" : ""}`} onClick={() => store.setSpeed(s)} aria-label={label} title={label} aria-pressed={speed === s}>
+							<span className="ui-speed-cap">{s === 0 ? <PixelIcon name="pause" /> : `${s}×`}</span>
+						</button>
+					);
+				})}
 			</div>
 			<div className={`ui-chip ui-cash ${view.cash < 0 ? "is-bad" : ""}`} data-help="treasury">
 				<span className="ui-label ui-ic-label">

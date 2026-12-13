@@ -276,6 +276,7 @@ export function createGameStore(content: ContentDB, renderer: Renderer | null, a
 			patch({ selection });
 		},
 		setGhost: (g: Ghost | null) => renderer?.setGhost(g),
+		setLessonGhost: (g) => renderer?.setLessonGhost?.(g),
 		setTitleScene: (on) => renderer?.setTitleScene?.(on),
 		focus: (cell) => renderer?.focus(cell),
 		setMuted(muted) {
@@ -296,6 +297,7 @@ export function createGameStore(content: ContentDB, renderer: Renderer | null, a
 		},
 		newGame(seed = (Math.random() * 2 ** 31) | 0, scenarioId?: string) {
 			replaceSim(freshSim(seed, scenarioId));
+			renderer?.resetView?.();
 		},
 
 		async listSaves() {

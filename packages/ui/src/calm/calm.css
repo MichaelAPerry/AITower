@@ -94,14 +94,17 @@
 	display: flex;
 	gap: 2px;
 }
-.aitower-hud .ui-strip .ui-speed {
-	min-width: 30px;
+.aitower-hud .ui-strip .ui-speeds .ui-speed {
+	/* Match the old 22px icon plus padding and borders, even for 30×. */
+	box-sizing: border-box;
+	width: 32px;
+	padding: 0;
 	height: 28px;
 	border-radius: var(--radius-sm);
 	background: var(--housing-hi);
 	border: 1px solid var(--panel-edge);
 	color: var(--text-dim);
-	font: 500 var(--fs-body) / 1 var(--f-num);
+	font: 500 var(--fs-label) / 1 var(--f-num);
 	cursor: pointer;
 	box-shadow: none;
 }
@@ -112,8 +115,6 @@
 /* Neutralise the old cassette key-cap styling (ui.css) inside the strip: plain flat labels. */
 .aitower-hud .ui-strip .ui-speed {
 	position: relative;
-	width: auto;
-	padding: 0 7px;
 	box-shadow: none;
 }
 .aitower-hud .ui-strip .ui-speed .ui-speed-cap,

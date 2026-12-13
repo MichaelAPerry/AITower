@@ -2,6 +2,27 @@
 
 Older long notes: [HANDOFF_ARCHIVE.md](HANDOFF_ARCHIVE.md) (verbatim). Open it only when you need a detail.
 
+## Dec 13, 2026 — Compact HUD, round 3 (uncommitted)
+
+- All five speed buttons use the original compact 32px width and the running speeds use 16px numeric labels. The lesson dock keeps its 180px cap. Only the details scroll, leaving Handbook and Skip lesson together beside them or below them when a drawer narrows the dock.
+- All 25 focused tests passed. CSS and server rendering checks cover the speed sizing and all six lessons. Browser layout and clicks remain unverified per brief.
+- One npm run check passed types and boundaries with 22 lint warnings. Vitest had 1,764 passes, 3 skips and 5 failures (ministry and snapshot timeouts, two simulation performance limits and dialogue export EPERM).
+
+## Dec 13, 2026 — Lesson framing and advisor layout, round 2 (uncommitted)
+
+- The camera now fits every scripted cell and the tag above it between the HUD panels once at lesson start. It uses 1× when 2× cannot fit. The shared blueprint and checklist helpers keep the HUD and renderer in agreement. Changing palette insets leaves the initial framing reachable.
+- The lesson advisor uses the row below the catalog and inspector, with portraits in two rows and controls beside the wrapping text. The goal can scroll above the reserved area. No wording changed.
+- All 10 focused tests passed, including every lesson at 1280×720, 1920×1080 and 1024×768 at default HUD scale. Pure geometry only. No browser or e2e run per brief.
+- One npm run check passed types and boundaries with 22 lint warnings. Vitest had 1,757 passes, 3 skips and 10 failures (5 simulation timeouts, 3 performance limits, profile merge equality and dialogue export spawning npx with EPERM).
+
+## Dec 13, 2026 — Reddit alpha fixes (uncommitted)
+
+- The first playable draw now frames ground level after title camera restoration, including fresh scenarios with the same grid. Lesson framing uses all scripted locations once. Steps leave the camera alone.
+- Pixi keeps the lesson blueprint separate from the pointer preview. The catalog closes when the requested tool is armed and can be reopened. HUD outlines refresh as panels mount and the arrow accounts for UI scale.
+- Running speed buttons show their actual multiplier. Pause retains its icon. Lesson wording and shortcuts are unchanged.
+- The seven focused tests passed. Chromium startup was blocked by the sandbox and the screenshot approval request failed. No e2e per brief.
+- The single npm run check passed types and boundaries. Lint gave 22 warnings. Vitest recorded 1,759 passed, 3 skipped and 5 failures. Dialogue export could not spawn npx (EPERM), profile timestamps differed by 1 ms, ministry and snapshot timed out, and the performance benchmark measured 4.018 ms against 2 ms.
+
 ## 0. What the game is, and the doc map
 
 AI Tower is a browser datacenter-management game in a PC-98 style. You are the Operator of a tower. Four advisors (Luci, Mel, Bea, Cass) talk to you in visual-novel scenes.

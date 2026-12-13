@@ -2,7 +2,8 @@
  * CONTRACT — client-side interfaces shared by render, ui, audio and app.
  * Types only (plus tiny pure helpers). Owned by the orchestrator.
  */
-import type { CellRef, CommandResult, ConduitLayer, SimCommand, SimEvent, SimView } from "@aitower/sim";
+import type { ContentDB, LessonDef, LessonStep } from "@aitower/content";
+import type { LessonView, CellRef, CommandResult, ConduitLayer, SimCommand, SimEvent, SimView } from "@aitower/sim";
 
 export type OverlayMode = "normal" | "heat" | "power" | "coolant" | "nutrient" | "contamination";
 
@@ -149,6 +150,10 @@ export interface Renderer {
 	/** Events from the latest steps (for in-world feedback: "+$" floaters, build puffs). Called by the app after stepping. */
 	pushEvents(events: SimEvent[]): void;
 	setGhost(ghost: Ghost | null): void;
+	/** Persistent lesson blueprint, independent of the pointer preview. */
+	setLessonGhost?(ghost: Ghost | null): void;
+	/** Frame the next playable view once its grid is available. */
+	resetView?(): void;
 	setSelection(sel: Selection): void;
 	/** Centre the camera on a cell. */
 	focus(cell: CellRef): void;
@@ -217,6 +222,7 @@ export interface GameStore {
 	setTool(t: Tool): void;
 	setSelection(s: Selection): void;
 	setGhost(g: Ghost | null): void;
+	setLessonGhost?(ghost: Ghost | null): void;
 	focus(cell: CellRef): void;
 	/** Same as setSettings({ muted }). */
 	setMuted(m: boolean): void;
@@ -249,6 +255,26 @@ export const inBounds = (view: Pick<SimView, "width" | "floorMin" | "floorMax">,
 /** Format minuteOfDay as HH:MM. */
 export const clock = (minuteOfDay: number): string =>
 	`${String(Math.floor(minuteOfDay / 60)).padStart(2, "0")}:${String(minuteOfDay % 60).padStart(2, "0")}`;
+
+/** A rack strictly left of every build slot needs the checklist on the opposite side. */
+export function stepsOnRight(def: LessonDef, step: LessonStep): boolean {
+	const target = step.target;
+	return !!target && def.steps.every((s) => !s.slot || s.slot.x >= target.x + target.width);
+}
+
+/** The renderer frames the same cells and tag that the HUD requests during play. */
+export function slotGhost(def: LessonDef, lv: Pick<LessonView, "current" | "status">, content: ContentDB): Ghost | null {
+	if (lv.status !== "active") return null;
+	const s = def.steps[lv.current];
+	if (s?.target) return { cells: Array.from({ length: s.target.width }, (_, i) => ({ x: (s.target?.x ?? 0) + i, floor: s.target?.floor ?? 0 })), valid: true, label: "CLICK THIS RACK" };
+	if (!s?.slot) return null;
+	const slot = s.slot;
+	const d = content.facilities[slot.defId];
+	if (!d && slot.defId.startsWith("conduit-") && slot.width) return { cells: Array.from({ length: slot.width }, (_, i) => ({ x: slot.x + i, floor: slot.floor })), valid: true, label: "DRAG A PIPE HERE" };
+	if (!d) return null;
+	const cells = Array.from({ length: d.width }, (_, i) => ({ x: slot.x + i, floor: slot.floor }));
+	return { cells, valid: true, defId: d.id, label: "BUILD HERE" };
+}
 
 // ─── Lesson progress (M6.4) ───────────────────────────────────────────
 

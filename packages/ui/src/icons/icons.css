@@ -58,9 +58,6 @@
 	.aitower-hud .ui-strip .ui-maint .ui-big {
 		font-size: var(--fs-label);
 	}
-	.aitower-hud .ui-strip .ui-speeds .ui-speed {
-		padding: 0 4px;
-	}
 	.aitower-hud .ui-strip .ui-menu-text {
 		position: absolute;
 		width: 1px;

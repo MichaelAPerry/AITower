@@ -23,8 +23,7 @@
 	min-width: 0;
 	flex: 1.2 1 150px;
 }
-.aitower-hud.has-drawer .les-hold,
-.aitower-hud.has-drawer .les-goal-acts .ui-btn:not(.les-skip) {
+.aitower-hud.has-drawer .les-hold {
 	display: none;
 }
 .aitower-hud.has-drawer .les-goal {

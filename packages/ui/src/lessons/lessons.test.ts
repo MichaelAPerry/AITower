@@ -1,3 +1,8 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Hud } from "../Hud";
+import { createFakeContent, createFakeStore } from "../dev/fakeStore";
 import { loadContent } from "@aitower/content";
 import type { LessonView } from "@aitower/sim";
 import { describe, expect, it } from "vitest";
@@ -193,4 +198,18 @@ describe("lessons keep the plot out", () => {
 		const lines = content.lessons.flatMap((l) => [l.title, l.concept, l.goal, l.learned, l.outro, ...l.steps.flatMap((s) => [s.text, ...s.say, ...(s.after ?? [])])]);
 		for (const line of lines) expect(line, line).not.toMatch(/\bseal|closed|\bbond|epilogue|ending|ends the game|1,000 points/i);
 	});
+});
+
+it("keeps Handbook and Skip lesson outside the scrolling goal details in every lesson", () => {
+	const css = readFileSync(new URL("../calm/layout.css", import.meta.url), "utf8");
+	expect(css).toMatch(/\.les-goal-details \{[^}]*overflow-y: auto/);
+	expect(css).not.toMatch(/\.les-dock \.les-goal \{[^}]*overflow-y: auto/);
+	const fixture = { ...createFakeContent(), lessons: content.lessons };
+	const store = createFakeStore(fixture);
+	for (const lesson of content.lessons) {
+		store.patchView({ lesson: lv({ id: lesson.id }) });
+		const html = renderToStaticMarkup(createElement(Hud, { store, content: fixture }));
+		const goal = html.match(/data-lesson-goal[^>]*>(.*?)<\/section>/s)?.[1];
+		expect(goal).toMatch(/^<div class="les-goal-details">.*<\/div><div class="les-goal-acts"><button[^>]*>Handbook<\/button><button[^>]*>Skip lesson<\/button><\/div>$/s);
+	}
 });
