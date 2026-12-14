@@ -6,8 +6,7 @@ import { decisionStain } from "../bio/bio";
 import { fmtMoney } from "../format";
 import { pushNotice } from "../notices";
 import { ADVISORS, choiceChipList, effectsOf, priceLine, tally } from "./advisors";
-import { Portrait } from "./Portrait";
-import { PORTRAITS } from "../art";
+import { advisorFace, Portrait } from "./Portrait";
 import { type ComponentProps, useState } from "react";
 import { BRIEFINGS } from "../vn/briefings";
 import { StoryScene } from "../vn/StoryScene";
@@ -33,7 +32,7 @@ export function MagiVote({ decision, content }: { decision: DecisionView; conten
 			<ul>
 				{votes.map((v) => (
 					<li key={v.advisor} className={v.approve ? "is-yes" : "is-no"} style={{ ["--adv" as string]: ADVISORS[v.advisor].color }}>
-						<Portrait id={v.advisor} size={56} />
+						<Portrait id={v.advisor} size={56} mood={v.approve ? "pleased" : "displeased"} />
 						<span className="adv-vote-line">
 							<b>{ADVISORS[v.advisor].first}</b> <em>{v.approve ? "Approve" : "Reject"}</em> {v.line}
 						</span>
@@ -86,15 +85,17 @@ export function DecisionCard({ store, content, state, onHandbook }: { store: Gam
 		const r = store.dispatch({ type: "deferDecision", decisionId: d.id });
 		if (!r.ok) pushNotice({ text: `Not deferred: ${r.reason}`, severity: "warn", key: `decision:${d.id}` });
 	};
+	const vote = d.votes?.find((v) => v.advisor === d.advisor);
+	const mood = d.category === "horror" ? "unsettling" : !vote ? "neutral" : vote.approve ? "pleased" : "displeased";
 	const stain = decisionStain(state.view.corruption ?? 0, state.settings.horrorIntensity);
 	return (
 		<div className="adv-scrim" data-decision={d.id}>
-			<div className="adv-vn-figure" aria-hidden="true" style={{ ["--adv" as string]: a.color }}>
-				<img src={PORTRAITS[d.advisor][d.category === "horror" ? "unsettling" : "neutral"]} alt="" draggable={false} />
-			</div>
+			{!d.votes && <div className="adv-vn-figure" aria-hidden="true" style={{ ["--adv" as string]: a.color }}>
+				<img src={advisorFace(d.advisor, mood)} alt="" draggable={false} />
+			</div>}
 			<article className={`adv-card ui-panel ${stain === "none" ? "" : `has-stain-${stain}`}`} role="dialog" aria-modal="false" aria-labelledby="adv-card-title" data-help="decision" style={{ ["--adv" as string]: a.color }} key={d.id}>
 				<header className="adv-card-head">
-					<Portrait id={d.advisor} size={144} talking />
+					<Portrait id={d.advisor} size={144} mood={mood} talking />
 					<div>
 						<small>Decision · game paused · {CATEGORY[d.category] ?? "Operations"}</small>
 						<h3 id="adv-card-title">{d.title}</h3>
@@ -104,7 +105,6 @@ export function DecisionCard({ store, content, state, onHandbook }: { store: Gam
 					</div>
 				</header>
 				<p className="adv-card-body">{d.body}</p>
-				<MagiVote decision={d} content={content} />
 				{/* biome-ignore lint/a11y/useSemanticElements: two option cards, not a form group */}
 				<div className="adv-opts" role="group" aria-label="Choices">
 					{d.choices.map((c) => {
@@ -128,6 +128,7 @@ export function DecisionCard({ store, content, state, onHandbook }: { store: Gam
 						);
 					})}
 				</div>
+				<MagiVote decision={d} content={content} />
 				<footer className="adv-card-foot">
 					<span>Waiting costs nothing. The clock stays stopped.</span>
 					{onHandbook && (

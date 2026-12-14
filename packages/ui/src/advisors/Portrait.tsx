@@ -1,16 +1,19 @@
 import type { AdvisorId } from "@aitower/content";
-import { type Expression, FULL, PORTRAITS } from "../art";
+import { type Expression, FULL } from "../art";
 import { ADVISORS } from "./advisors";
 
-/**
- * An advisor's face from the PC-98 portrait sheets (docs/dev/ART_BRIEFS.md), in a square frame with her colour as the rule.
- * `mood` picks the expression; `talking` adds the speaking pulse.
- */
+const faces = import.meta.glob<string>("./faces/*.webp", { eager: true, query: "?url", import: "default" });
+
+export function advisorFace(id: AdvisorId, mood: Expression) {
+	return faces[`./faces/${id}-${mood}.webp`];
+}
+
+/** Work portraits from the same rigs as the story videos. */
 export function Portrait({ id, size = 44, talking = false, mood = "neutral" }: { id: AdvisorId; size?: number; talking?: boolean; mood?: Expression }) {
 	const a = ADVISORS[id];
 	return (
 		<span className={`adv-portrait ${talking ? "is-talking" : ""}`} role="img" aria-label={a.name} style={{ ["--adv" as string]: a.color, width: `var(--portrait, ${size}px)`, height: `var(--portrait, ${size}px)` }} data-mood={mood}>
-			<img src={PORTRAITS[id][mood]} alt="" draggable={false} />
+			<img src={advisorFace(id, mood)} alt="" draggable={false} />
 		</span>
 	);
 }

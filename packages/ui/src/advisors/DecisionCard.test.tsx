@@ -20,6 +20,7 @@ describe("decision card", () => {
 		const html = render("heatwave");
 		expect(html).toContain("MAGI vote");
 		const at = (s: string) => html.indexOf(s);
+		expect(at("adv-opts")).toBeLessThan(at("adv-magi"));
 		expect(at("Cass")).toBeGreaterThan(-1);
 		expect(at("Bea")).toBeGreaterThan(at("Cass"));
 		expect(at("Mel")).toBeGreaterThan(at("Bea"));
@@ -27,6 +28,8 @@ describe("decision card", () => {
 		expect(html).toMatch(/Approve|Reject/);
 		expect(html).toContain("costs $90k");
 		expect(html).toContain("2 to 1 for");
+		expect(html.match(/class="is-yes"[^>]*><span[^>]*data-mood="pleased"/g)).toHaveLength(2);
+		expect(html.match(/class="is-no"[^>]*><span[^>]*data-mood="displeased"/g)).toHaveLength(1);
 	});
 	it("a single-area decision has no vote, one recommended option, the effect chips and a defer button", () => {
 		const html = render("surprise_audit");

@@ -206,6 +206,13 @@ export function AdvisorStrip(props: PanelProps & { /** A lesson's teacher speaks
 	}, [asking]);
 
 	const answer = asking ? answerFor(asking, view, content, heat.current.confirmed) : null;
+	const moodFor = (id: AdvisorId) => {
+		const vote = view.decision?.votes?.find((v) => v.advisor === id);
+		if (vote) return vote.approve ? "pleased" : "displeased";
+		const line = asking === id ? answer?.lines[0] : shown?.advisor === id ? shown : candidates.find((l) => l.advisor === id);
+		if (line?.urgent) return "displeased";
+		return line?.action?.kind === "research" ? "pleased" : "neutral";
+	};
 	const speaking = teacherAdvisor ?? shown?.advisor ?? null;
 
 	return (
@@ -213,7 +220,7 @@ export function AdvisorStrip(props: PanelProps & { /** A lesson's teacher speaks
 			{answer && asking && (
 				<section className="adv-ask ui-panel" aria-live="polite" style={{ ["--adv" as string]: ADVISORS[asking].color }}>
 					<header className="adv-ask-head">
-						<Portrait id={asking} size={100} talking />
+						<Portrait id={asking} mood={moodFor(asking)} size={100} talking />
 						<div>
 							<b>{ADVISORS[asking].name}</b>
 							<small>{ADVISORS[asking].role}</small>
@@ -245,7 +252,7 @@ export function AdvisorStrip(props: PanelProps & { /** A lesson's teacher speaks
 							title={`${ADVISORS[id].name}: ${ADVISORS[id].role}. Click to ask what to worry about.`}
 							onClick={() => ask(id)}
 						>
-							<Portrait id={id} size={112} talking={speaking === id} />
+							<Portrait id={id} mood={moodFor(id)} size={80} talking={speaking === id} />
 							{chips[id] && <i className="adv-dot" aria-hidden="true" />}
 						</button>
 					))}

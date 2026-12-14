@@ -10,7 +10,6 @@
 	flex-direction: column;
 	gap: 6px;
 	pointer-events: none;
-	transition: width 0.2s ease;
 }
 .aitower-hud .adv-strip > * {
 	pointer-events: auto;
@@ -19,7 +18,7 @@
 	display: none;
 }
 .aitower-hud.has-drawer .adv-strip {
-	min-width: 360px;
+	min-width: 0;
 	width: min(1000px, calc(100% - 92px - var(--drawer-w) - var(--dtab-w, 136px) - var(--gap) * 8));
 }
 .aitower-hud .adv-bar {
@@ -27,7 +26,7 @@
 	align-items: center;
 	gap: 10px;
 	padding: 5px 10px 5px 6px;
-	min-height: 124px;
+	height: 112px;
 }
 .aitower-hud .adv-faces {
 	display: flex;
@@ -40,7 +39,7 @@
 	padding: 2px;
 	background: none;
 	border: 2px solid transparent;
-	border-radius: 50%;
+	border-radius: 2px;
 	cursor: pointer;
 	line-height: 0;
 }
@@ -86,7 +85,9 @@
 	height: 100%;
 	object-fit: cover;
 	object-position: 50% 12%;
-	image-rendering: pixelated;
+	image-rendering: auto;
+	transform: scale(1.26);
+	transform-origin: 50% 20%;
 }
 .aitower-hud .adv-full {
 	image-rendering: pixelated;
@@ -162,6 +163,8 @@
 
 /* Ask: ranked answer above the strip. */
 .aitower-hud .adv-ask {
+	max-height: min(54vh, 480px);
+	overflow-y: auto;
 	border: 1px solid var(--adv);
 	padding: 10px 12px;
 	animation: adv-in 0.2s ease-out;
@@ -215,6 +218,35 @@
 	padding: 14px 16px;
 	border: 1px solid var(--adv);
 	animation: adv-in 0.28s ease-out;
+}
+/* Give the decision and votes separate columns when the available space allows. */
+.aitower-hud .adv-card:has(.adv-magi) {
+	flex-basis: 1140px;
+	width: min(1140px, 100%);
+	--fs-body: 16px;
+}
+.aitower-hud .adv-card:has(.adv-magi) .adv-card-head {
+	--portrait: 64px;
+}
+.aitower-hud .adv-scrim {
+	container-type: inline-size;
+}
+@container (min-width: 880px) {
+	.aitower-hud .adv-card:has(.adv-magi) {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	}
+	.aitower-hud .adv-magi {
+		grid-column: 2;
+		grid-row: 1 / 4;
+	}
+	.aitower-hud .adv-card-foot {
+		grid-column: 1 / -1;
+	}
+}
+@container (max-width: 879px) {
+	.aitower-hud .adv-card {
+		--fs-body: 16px;
+	}
 }
 .aitower-hud .adv-card-head {
 	display: flex;
@@ -351,6 +383,7 @@
 }
 .aitower-hud .adv-card-foot {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
 	gap: 10px;
@@ -407,7 +440,7 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	image-rendering: pixelated;
+	image-rendering: auto;
 }
 @media (max-width: 900px) {
 	.aitower-hud .adv-vn-figure {
@@ -424,31 +457,36 @@
 	display: none;
 }
 
-/* Faces stay big, but give way a little when a drawer narrows the strip. */
-.aitower-hud.has-drawer .adv-face .adv-portrait {
-	--portrait: 80px;
+/* Reserve a stable row when tips change. Wide drawers and decisions have
+   a separate compact row in calm/layout.css. */
+.aitower-hud .adv-face .adv-portrait {
+	--portrait: clamp(56px, 6.2vw, 88px);
 }
-.aitower-hud.is-building .adv-face .adv-portrait {
-	--portrait: 80px;
+.aitower-hud .adv-bar {
+	container-type: inline-size;
 }
-/* On narrow screens the strip can be ~330px with a drawer open: four 80px faces need 334. */
-@media (max-width: 1180px) {
-	.aitower-hud:is(.has-drawer, .is-building) .adv-face .adv-portrait {
-		--portrait: 72px;
-	}
+.aitower-hud:not(.is-lesson) .adv-line {
+	max-height: 90px;
 }
-
-.aitower-hud.has-drawer .adv-faces,
-.aitower-hud.is-building .adv-faces {
-	gap: 2px;
+.aitower-hud.is-lesson .adv-bar {
+	height: auto;
+	min-height: 124px;
 }
-.aitower-hud.has-drawer .adv-face,
-.aitower-hud.is-building .adv-face {
+.aitower-hud:is(.has-wide, .has-decision) .adv-bar {
+	container-type: normal;
+	min-height: 0;
+	height: auto;
+	padding: 5px 6px;
+}
+.aitower-hud:is(.has-wide, .has-decision) .adv-face {
 	padding: 0;
 	border-width: 1px;
 }
-.aitower-hud.has-drawer .adv-bar,
-.aitower-hud.is-building .adv-bar {
-	padding: 5px 6px;
-	min-height: 0;
+@container (max-width: 540px) {
+	.aitower-hud:not(.is-lesson) .adv-face .adv-portrait {
+		--portrait: min(clamp(56px, 6.2vw, 88px), calc(25cqw - 12px));
+	}
+	.aitower-hud:not(.is-lesson) .adv-line {
+		display: none;
+	}
 }

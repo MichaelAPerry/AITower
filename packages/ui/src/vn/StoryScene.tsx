@@ -6,7 +6,7 @@ import { ADVISORS } from "../advisors/advisors";
 import { BRIEFING_POSES, PORTRAITS, sceneBackdrop } from "../art";
 import { pushNotice } from "../notices";
 import { useSceneMusic } from "../gamemusic/sceneMusic";
-import { SCENE_VIDEO_CUES, SceneVideo, useSceneVideo } from "./SceneVideo";
+import { SCENE_VIDEO_CUES, SceneVideo, scenePoster, useSceneVideo } from "./SceneVideo";
 import "./vn.css";
 
 /** Characters revealed per second by the typewriter (instant with reduced motion). */
@@ -51,9 +51,13 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 	const videoId = inLead && d.lead ? d.lead.eventId : d.eventId;
 	const cueCount = inLead ? leadCount : (d.lines?.length ?? 0) - leadCount;
 	const cues = SCENE_VIDEO_CUES[videoId];
-	const videoSource = useSceneVideo(cues?.length === cueCount + 1 ? videoId : null);
+	const poster = !onBriefed ? scenePoster(videoId) : undefined;
+	const videoSource = useSceneVideo(poster && cues?.length === cueCount + 1 ? videoId : null);
 	const videoLine = videoSource && failedVideo !== videoId && phase.kind === "lines" ? phase.i - (inLead ? 0 : leadCount) : null;
-	const typing = videoLine === null && shown < full.length;
+	const typing = !poster && shown < full.length;
+	const lastLine = phase.kind === "lines" && phase.i === (d.lines?.length ?? 1) - 1;
+	const nextLabel = lastLine && d.choices.length > 1 ? "Show choices" : "Next";
+	const canSkip = onBriefed || (poster && phase.kind === "lines");
 	const { muted, masterVolume } = store.get().settings;
 	const skip = (): void => {
 		if (onBriefed) onBriefed();
@@ -70,7 +74,7 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 	}, [typing, reduced]);
 	useEffect(() => root.current?.focus(), []);
 	useEffect(() => {
-		if (phase.kind === "choose") root.current?.focus();
+		if (phase.kind === "choose" || phase.kind === "reply") root.current?.focus();
 	}, [phase.kind]);
 	useSceneMusic(d.eventId);
 
@@ -109,16 +113,24 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 
 	const onKey = (e: KeyboardEvent<HTMLDivElement>): void => {
 		e.stopPropagation();
-		if ((onBriefed || videoLine !== null) && e.key === "Escape") {
+		// A held advance key must never commit the first answer.
+		if (e.repeat && (e.key === "Enter" || e.key === " " || e.key === "ArrowRight")) {
+			e.preventDefault();
+			return;
+		}
+		if (canSkip && e.key === "Escape") {
 			e.preventDefault();
 			skip();
 			return;
 		}
 		if (phase.kind !== "choose" && (e.target as HTMLElement).closest("button") && e.key !== "ArrowRight") return;
 		if (phase.kind === "choose") {
-			if (e.key === "ArrowDown") setSel((s) => (s + 1) % d.choices.length);
-			else if (e.key === "ArrowUp") setSel((s) => (s + d.choices.length - 1) % d.choices.length);
-			else if (e.key === "Enter" || e.key === " ") choose((e.target as HTMLElement).closest<HTMLElement>("[data-choice]")?.dataset.choice ?? d.choices[sel].id);
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+				const delta = e.key === "ArrowDown" ? 1 : -1;
+				const index = (sel + delta + d.choices.length) % d.choices.length;
+				setSel(index);
+				root.current?.querySelectorAll<HTMLButtonElement>(".vn-choice")[index]?.focus();
+			} else if (e.key === "Enter" || e.key === " ") choose(d.choices[sel].id);
 			else if (/^[1-9]$/.test(e.key) && d.choices[Number(e.key) - 1]) choose(d.choices[Number(e.key) - 1].id);
 			else return;
 		} else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") advance();
@@ -130,12 +142,12 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 	const who = line?.who ?? d.advisor;
 	const mood = line?.mood ?? "neutral";
 	const speaker = who === "narrator" ? null : ADVISORS[who];
-	const backdrop = sceneBackdrop(d.eventId, d.backdrop) ?? null;
-	const text = videoLine === null ? full.slice(0, shown) : full;
+	const backdrop = poster ? null : sceneBackdrop(d.eventId, d.backdrop) ?? null;
+	const text = poster ? full : full.slice(0, shown);
 
 	return (
 		<div
-			className={`vn-stage ${backdrop ? "has-backdrop" : "is-plain"}${videoLine !== null ? " has-video" : ""}`}
+			className={`vn-stage ${backdrop ? "has-backdrop" : "is-plain"}${poster ? " has-video" : ""}`}
 			ref={root}
 			tabIndex={-1}
 			role="dialog"
@@ -148,26 +160,33 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 			onClick={advance}
 		>
 			{backdrop && <img className="vn-backdrop" src={backdrop} alt="" draggable={false} />}
-			{(onBriefed || videoLine !== null) && <button type="button" className="ui-btn vn-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Skip · Esc</button>}
+			{canSkip && <button type="button" className="ui-btn vn-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Skip · Esc</button>}
 			<div className="vn-caption">
 				<span>{d.location ?? "AI TOWER"}</span>
 				<b>{d.title}</b>
 			</div>
-			{speaker && who !== "narrator" && (
+			{!poster && speaker && who !== "narrator" && (
 				<div className="vn-figure" key={who} style={{ ["--adv" as string]: speaker.color }}>
 					<img src={onBriefed && who === d.advisor && !line?.mood ? BRIEFING_POSES[who] : PORTRAITS[who][mood]} alt={speaker.name} draggable={false} />
 				</div>
 			)}
-			{videoLine !== null && videoSource && cues && (
-				<SceneVideo
-					key={phase.kind === "lines" ? phase.i : undefined}
-					src={videoSource}
-					start={cues[videoLine]}
-					end={cues[videoLine + 1]}
-					muted={muted}
-					volume={masterVolume}
-					onError={() => { setFailedVideo(videoId); setShown(Number.POSITIVE_INFINITY); }}
-				/>
+			{poster && (
+				<div className="vn-video-space">
+					{videoLine !== null && videoSource && cues ? (
+						<SceneVideo
+							key={videoId}
+							src={videoSource}
+							poster={poster}
+							start={cues[videoLine]}
+							end={cues[videoLine + 1]}
+							muted={muted}
+							volume={masterVolume}
+							onError={() => setFailedVideo(videoId)}
+						/>
+					) : (
+						<img className="vn-video" src={poster} alt="" draggable={false} />
+					)}
+				</div>
 			)}
 			{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: keys are handled on the stage */}
 			<div className="vn-box" style={{ ["--adv" as string]: speaker?.color ?? "var(--pc-rule)" }} onClick={(e) => phase.kind === "choose" && e.stopPropagation()}>
@@ -176,15 +195,15 @@ export function StoryScene({ store, decision: d, reduced, onBriefed }: { onBrief
 					<>
 						<p className={`vn-text ${who === "narrator" ? "is-narrator" : ""}`} aria-live="polite">
 							{text}
-							{!typing && videoLine === null && <span className="vn-more" aria-hidden="true">▼</span>}
+							{!typing && !poster && <span className="vn-more" aria-hidden="true">▼</span>}
 						</p>
-						{videoLine !== null && <button type="button" className="ui-btn vn-next" onClick={(e) => { e.stopPropagation(); advance(); }}>Next</button>}
+						{poster && <button type="button" className="ui-btn vn-next" onClick={(e) => { e.stopPropagation(); advance(); }}>{nextLabel}</button>}
 					</>
 				) : (
 					<ul className="vn-choices">
 						{d.choices.map((c, i) => (
 							<li key={c.id}>
-								<button type="button" className={`vn-choice ${i === sel ? "is-sel" : ""}`} data-choice={c.id} onFocus={() => setSel(i)} onMouseEnter={() => setSel(i)} onClick={() => choose(c.id)}>
+								<button type="button" className={`vn-choice ${i === sel ? "is-sel" : ""}`} data-choice={c.id} onFocus={() => setSel(i)} onMouseMove={(e) => { if (e.movementX || e.movementY) setSel(i); }} onClick={(e) => { if (e.detail <= 1) choose(c.id); }}>
 									<span className="vn-cursor" aria-hidden="true">
 										▶
 									</span>

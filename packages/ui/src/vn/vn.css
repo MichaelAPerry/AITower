@@ -242,49 +242,63 @@
 .aitower-hud .vn-stage.has-video {
 	display: flex;
 	flex-direction: column;
-	padding-top: 88px;
+	background: #04041a;
+	overflow-y: auto;
+}
+.aitower-hud .has-video .vn-caption {
+	position: relative;
+	inset: auto;
+	margin: 14px 16px 0 auto;
+	max-width: calc(100% - 160px);
 }
 .aitower-hud .vn-video-space {
 	position: relative;
-	flex: 1;
-	min-height: 0;
-	margin: 8px 16px 18px;
+	flex: 1 0 120px;
+	margin: 12px 0 22px;
 	display: grid;
 	place-items: center;
 	container-type: size;
 }
-.aitower-hud .vn-stage:has(.vn-video:not([hidden])) .vn-figure {
-	display: none;
-}
 .aitower-hud .vn-video {
-	/* The PAS render contains its own dialogue panel below the picture. */
-	width: min(900px, 100cqw, calc(100cqh * 2.46));
-	aspect-ratio: 32 / 13;
+	/* Only the top 79% is artwork. The export has its own baked-in subtitles. */
+	width: min(100cqw, calc(100cqh * 2.25));
+	height: min(100cqh, calc(100cqw / 2.25));
 	object-fit: cover;
 	object-position: top;
-	background: #04041a;
-	box-shadow: 0 0 0 2px var(--pc-rule), 4px 4px 0 rgba(0, 0, 0, 0.6);
 }
 .aitower-hud .vn-stage.has-video .vn-box {
 	position: relative;
-	left: auto;
-	bottom: auto;
+	inset: auto;
 	transform: none;
 	flex-shrink: 0;
-	margin: 0 auto 22px;
+	margin: 0 auto 16px;
+	min-height: 0;
 }
 .aitower-hud .vn-stage.has-video .vn-text {
 	min-height: 0;
 }
 .aitower-hud .vn-next {
 	display: block;
-	margin: 12px 0 0 auto;
+	margin: 10px 0 0 auto;
 }
 .aitower-hud .vn-play-video {
+	position: absolute;
 	z-index: 1;
 }
-@media (max-width: 600px) {
-	.aitower-hud .vn-stage.has-video {
-		padding-top: 120px;
+@media (max-width: 720px), (max-height: 520px) {
+	.aitower-hud .vn-stage.has-video .vn-box {
+		padding: 22px 12px 10px;
+	}
+	.aitower-hud .has-video .vn-caption {
+		font-size: 12px;
+		overflow-wrap: anywhere;
+	}
+	.aitower-hud .has-video .vn-caption b {
+		font-size: 15px;
+	}
+	.aitower-hud .has-video .vn-text,
+	.aitower-hud .has-video .vn-choice {
+		font-size: 16px;
+		line-height: 1.3;
 	}
 }

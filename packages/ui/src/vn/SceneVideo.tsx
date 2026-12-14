@@ -1,7 +1,15 @@
+/// <reference types="vite/client" />
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cueData from "./sceneVideoCues.json";
 
 export const SCENE_VIDEO_CUES: Readonly<Record<string, readonly number[] | undefined>> = cueData;
+
+// The same stills are inlined by the offline build, including Lite.
+const posters = import.meta.glob<string>("./posters/*.jpg", { eager: true, query: "?url", import: "default" });
+
+export function scenePoster(id: string): string | undefined {
+	return posters[`./posters/${id}.jpg`];
+}
 
 function embeddedVideo(encoded: string): string {
 	const decoded = atob(encoded);
@@ -28,8 +36,9 @@ export function useSceneVideo(id: string | null): string | null {
 	return source?.id === id ? source.url : null;
 }
 
-export function SceneVideo({ src, start, end, volume, muted, onError }: {
+export function SceneVideo({ src, poster, start, end, volume, muted, onError }: {
 	src: string;
+	poster: string;
 	start: number;
 	end: number;
 	volume: number;
@@ -37,8 +46,9 @@ export function SceneVideo({ src, start, end, volume, muted, onError }: {
 	onError: () => void;
 }) {
 	const ref = useRef<HTMLVideoElement>(null);
-	const [started, setStarted] = useState(false);
 	const [blocked, setBlocked] = useState(false);
+	const failure = useRef(onError);
+	useLayoutEffect(() => { failure.current = onError; }, [onError]);
 
 	useLayoutEffect(() => {
 		if (ref.current) ref.current.volume = volume;
@@ -56,7 +66,9 @@ export function SceneVideo({ src, start, end, volume, muted, onError }: {
 		};
 		if (video.requestVideoFrameCallback) frame = video.requestVideoFrameCallback(hold);
 		void video.play().catch((error: DOMException) => {
-			if (active && error.name === "NotAllowedError") setBlocked(true);
+			if (!active) return;
+			if (error.name === "NotAllowedError") setBlocked(true);
+			else if (error.name !== "AbortError") failure.current();
 		});
 		return () => {
 			active = false;
@@ -66,22 +78,22 @@ export function SceneVideo({ src, start, end, volume, muted, onError }: {
 	}, [end]);
 
 	return (
-		<div className="vn-video-space">
+		<>
 			<video
 				ref={ref}
 				className="vn-video"
-				hidden={!started}
+				poster={poster}
 				src={`${src}#t=${start},${end}`}
 				preload="metadata"
 				playsInline
 				muted={muted}
-				onPlaying={() => { setStarted(true); setBlocked(false); }}
+				onPlaying={() => { setBlocked(false); }}
 				onError={onError}
 			/>
 			{blocked && <button type="button" className="ui-btn vn-play-video" onClick={(event) => {
 				event.stopPropagation();
 				void ref.current?.play().catch(onError);
 			}}>Play video</button>}
-		</div>
+		</>
 	);
 }
