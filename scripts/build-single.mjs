@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Builds the whole game as ONE self-contained HTML file (JS, CSS and fonts inlined) that opens straight from disk,
-// no server or install needed. Writes apps/web/dist/AItower.html, so the Pages site serves it as a download.
+// Builds self-contained Lite and Full HTML downloads that open from disk.
+// AItower.html remains the legacy URL for Lite.
 // Usage: node scripts/build-single.mjs   (run after `npm run build`, which creates apps/web/dist)
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
 execSync("npx vite build apps/web --mode artifact", { stdio: "inherit" });
 const src = "apps/web/dist-artifact";
@@ -18,8 +18,25 @@ if (!scriptTag.test(html) || !cssTag.test(html)) throw new Error("build-single: 
 // Function replacements: the bundle contains "$&"-style sequences that string replacements would interpret.
 html = html.replace(cssTag, () => `<style>\n${css}\n</style>`);
 html = html.replace(scriptTag, () => "");
-html = html.replace("</body>", () => `<script type="module">\n${js}\n</script>\n</body>`);
+html = html.replace('<html lang="en">', '<html lang="en" data-offline>');
+const game = `<script type="module">\n${js}\n</script>\n`;
+const end = "</body>";
+const dest = "apps/web/dist";
+const lite = `${dest}/AItower-lite.html`;
+const full = `${dest}/AItower-full.html`;
+const scenes = Object.keys(JSON.parse(readFileSync("packages/ui/src/vn/sceneVideoCues.json", "utf8")));
+const videos = scenes.map((id) => ({ id, path: `apps/web/public/scenes/${id}.mp4` }));
+for (const { path } of videos) statSync(path);
 
-if (!existsSync("apps/web/dist")) mkdirSync("apps/web/dist", { recursive: true });
-writeFileSync("apps/web/dist/AItower.html", html);
-console.log(`wrote apps/web/dist/AItower.html (${(html.length / 1e6).toFixed(2)} MB)`);
+mkdirSync(dest, { recursive: true });
+writeFileSync(lite, html.replace(end, () => game + end));
+copyFileSync(lite, `${dest}/AItower.html`);
+
+const [head, tail] = html.split(end);
+writeFileSync(full, head);
+for (const { id, path } of videos) {
+	const data = readFileSync(path).toString("base64");
+	appendFileSync(full, `<script type="application/octet-stream" id="scene-video-${id}">${data}</script>\n`);
+}
+appendFileSync(full, game + end + tail);
+for (const path of [lite, full]) console.log(`wrote ${path} (${(statSync(path).size / 1e6).toFixed(2)} MB)`);

@@ -6,6 +6,7 @@ const pkg = (name: string) => fileURLToPath(new URL(`../../packages/${name}/src/
 
 export default defineConfig(({ mode }) => ({
 	base: "./",
+	publicDir: mode === "artifact" ? false : "public",
 	plugins: [react()],
 	resolve: {
 		alias: {

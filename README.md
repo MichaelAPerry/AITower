@@ -20,8 +20,8 @@ Your advisors argue. You decide.
 ## How to play
 
 - **Play in your browser:** <https://michaelaperry.github.io/AITower/>
-- **Single file:** download `AItower.html` and open it. Code, art, fonts and music are all inside that one file; no install, no server. Saves live in that browser.
-- **From source:** `npm ci`, then `npm run dev` and open the printed URL. `npm run build:single` makes the single file; `npm run build:site` assembles the website (with the game at `play/`) into `site-dist/`.
+- **Play offline:** Download [Lite](https://michaelaperry.github.io/AITower/play/AItower-lite.html) for still portraits or [Full](https://michaelaperry.github.io/AITower/play/AItower-full.html) for voiced scene videos. Open the HTML file in your browser. Saves live in that browser.
+- **From source:** `npm ci`, then `npm run dev` and open the printed URL. `npm run build` followed by `npm run build:single` makes both offline files; `npm run build:site` assembles the website (with the game at `play/`) into `site-dist/`.
 
 ## Features
 

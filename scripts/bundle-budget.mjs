@@ -4,7 +4,7 @@
 // 1 MB gzipped: a couple of seconds on school Wi-Fi, small for a browser game. Total includes Pixi's lazily loaded back ends.
 // Usage: node scripts/bundle-budget.mjs [assetsDir]   (run after `npm run build`)
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const KB = 1000;
 const MAX_CHUNK = 800 * KB;
@@ -34,6 +34,18 @@ for (const c of chunks) {
 }
 console.log(`total JS ${kb(total)} (limit ${kb(MAX_TOTAL)})`);
 if (total > MAX_TOTAL) failures.push(`total JS is ${kb(total)} (limit ${kb(MAX_TOTAL)})`);
+
+// Optional scene MP4s are loaded on demand. Give them a separate 80 MB cap and
+// keep the existing JavaScript limits for the initial game and its lazy chunks.
+const videoDir = join(dirname(dir), "scenes");
+const maxVideoBytes = 80 * 1000 * KB;
+if (existsSync(videoDir)) {
+	const videoBytes = readdirSync(videoDir)
+		.filter((file) => file.endsWith(".mp4"))
+		.reduce((bytes, file) => bytes + statSync(join(videoDir, file)).size, 0);
+	console.log(`scene videos ${kb(videoBytes)} (limit ${kb(maxVideoBytes)})`);
+	if (videoBytes > maxVideoBytes) failures.push(`scene videos are ${kb(videoBytes)} (limit ${kb(maxVideoBytes)})`);
+}
 
 if (failures.length) {
 	console.error(`\nbundle budget exceeded:\n- ${failures.join("\n- ")}`);
