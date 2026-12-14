@@ -110,7 +110,11 @@ function decisionView(state: SimState, content: ContentDB): DecisionView | null 
 	if (def.lines) v.lines = lines(def.lines);
 	// After-hours: the lead-in line of the scene comes first when the player came back after saying No.
 	const lead = d.lead !== undefined ? eventDef(content, d.lead) : undefined;
-	if (lead?.lines && v.lines) v.lines = [...lines(lead.lines)!, ...v.lines];
+	const leadLines = lines(lead?.lines);
+	if (lead && leadLines?.length && v.lines) {
+		v.lines = [...leadLines, ...v.lines];
+		v.lead = { eventId: lead.id, lineCount: leadLines.length };
+	}
 	if (def.backdrop) v.backdrop = def.backdrop;
 	if (def.location) v.location = def.location;
 	if (name !== undefined && d.subject !== undefined) v.subject = { defId: d.subject, name };

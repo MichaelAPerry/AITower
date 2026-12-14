@@ -238,3 +238,53 @@
 	height: calc(100% - 200px);
 	object-position: center bottom;
 }
+
+.aitower-hud .vn-stage.has-video {
+	display: flex;
+	flex-direction: column;
+	padding-top: 88px;
+}
+.aitower-hud .vn-video-space {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	margin: 8px 16px 18px;
+	display: grid;
+	place-items: center;
+	container-type: size;
+}
+.aitower-hud .vn-stage:has(.vn-video:not([hidden])) .vn-figure {
+	display: none;
+}
+.aitower-hud .vn-video {
+	/* The PAS render contains its own dialogue panel below the picture. */
+	width: min(900px, 100cqw, calc(100cqh * 2.46));
+	aspect-ratio: 32 / 13;
+	object-fit: cover;
+	object-position: top;
+	background: #04041a;
+	box-shadow: 0 0 0 2px var(--pc-rule), 4px 4px 0 rgba(0, 0, 0, 0.6);
+}
+.aitower-hud .vn-stage.has-video .vn-box {
+	position: relative;
+	left: auto;
+	bottom: auto;
+	transform: none;
+	flex-shrink: 0;
+	margin: 0 auto 22px;
+}
+.aitower-hud .vn-stage.has-video .vn-text {
+	min-height: 0;
+}
+.aitower-hud .vn-next {
+	display: block;
+	margin: 12px 0 0 auto;
+}
+.aitower-hud .vn-play-video {
+	z-index: 1;
+}
+@media (max-width: 600px) {
+	.aitower-hud .vn-stage.has-video {
+		padding-top: 120px;
+	}
+}

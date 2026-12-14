@@ -510,6 +510,8 @@ export interface DecisionView {
 	choices: { id: string; label: string; hint: string; /** Story scenes: what the advisors say back after this choice. */ reply?: import("@aitower/content").SceneLine[]; /** After-hours upgrade: the price this choice pays (the answer is refused without the cash). */ cost?: number }[];
 	/** Story scenes: the dialogue before the choice (`{item}` already replaced). */
 	lines?: import("@aitower/content").SceneLine[];
+	/** After-hours scenes: the preceding event and the number of lines prepended from it. */
+	lead?: { eventId: string; lineCount: number };
 	/** Story scenes: backdrop and caption box. */
 	backdrop?: AscensionPath | "title";
 	location?: string;
