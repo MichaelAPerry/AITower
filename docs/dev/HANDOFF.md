@@ -1,5 +1,12 @@
 # HANDOFF (short)
 
+## NOW: Dec 23, 2026. New title screen on branch `ui/title-2`, not on main
+
+- Repainted title scene (960x540) with airships, light climbing the core, windows and river moving (`TitlePainting.tsx`; holds still with reduced motion). Menu sits over the night side; logo redrawn and shared with ending pictures and credits. Art: Gemini, from the old ChatGPT painting. Credits text still says ChatGPT only: update before release.
+- Checked: title, credits and pc98 tests (29), types, lint, boundaries, build, budget. Full `npm run check` and e2e not run yet.
+- Main only on the owner's word.
+- Next: dialogue videos. Known faults in the 39 clips: whole figure pulses when breathing; long narration plays over a frozen empty room; little acting. Voices exist, so no recording. One five-second sample first.
+
 ## Dec 13, 2026 — UI worktree
 
 See [ASTRA_PROGRESS.md](ASTRA_PROGRESS.md) and [UI_AUDIT_ASTRA.md](UI_AUDIT_ASTRA.md). Keep the simulation, save format and owner dialogue intact. Commit each phase here only, no push.
