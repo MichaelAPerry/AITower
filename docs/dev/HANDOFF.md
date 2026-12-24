@@ -7,6 +7,7 @@
 - Scenes: same voices, lines and cue points. Rooms now move (rain, steam, gauges, tanks, water, clouds, city lights), people listen, look, blink and react, mouths follow the sounds, breathing no longer swells the body. The grey fog over some narration was a colour format mix between lines; all lines share one format now.
 - Built in `~/projects/PAS`: `tools/scenes2.py` (see its HANDOFF). Re-encode: `python3 scripts/encode-scene-videos.py ~/projects/PAS --crf 26` (79.3 of 80 MB; 25 is over).
 - Checks: types, lint, boundaries, build, budget, e2e smoke, layout and scenes pass. Five sim speed and timing tests fail on this PC (the same five as Dec 13) and pass on GitHub.
+- Live Dec 24: GitHub Pages and https://thegreatestperry.itch.io/ai-tower (project 5731977, public, free, 1280x720, AI disclosed). PRs #23 and #24 merged.
 - itch.io uploads are by hand: zip `apps/web/dist` without the AItower*.html files.
 
 ## Dec 13, 2026 — UI worktree
