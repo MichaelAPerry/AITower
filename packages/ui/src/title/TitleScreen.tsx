@@ -145,7 +145,7 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 		<div className="ui-title" ref={root} onKeyDown={onKeyDown} data-menu-open={menuOpen || undefined}>
 			<div className="ui-title-sky" aria-hidden="true">
 				{ending ? <img className="ui-title-art is-ending" src={TITLE_END_ART[ending]} alt="" draggable={false} data-title-art={ending} /> : <TitlePainting still={state.settings.reducedMotion} />}
-				<img className="ui-title-logo" src={TITLE_LOGO.src} alt="" draggable={false} data-title-logo />
+				{!choosing && <img className="ui-title-logo" src={TITLE_LOGO.src} alt="" draggable={false} data-title-logo />}
 				{saves && titleBackdrop(saves).kind === "save" && <span className="ui-title-sign">{backdropCaption(titleBackdrop(saves))}</span>}
 			</div>
 			{endings.length > 1 && (
