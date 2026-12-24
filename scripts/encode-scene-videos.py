@@ -45,7 +45,7 @@ def encode(pas, crf):
             '-f', 'concat', '-safe', '0', '-threads', '4', '-i', str(edits),
             '-map', '0:v:0', '-map', '1:a:0', '-filter_threads', '2', '-vf', 'scale=1280:720',
             '-c:v', 'libx264', '-threads', '4', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
-            '-preset', 'medium', '-crf', str(crf), *keyframes,
+            '-preset', 'slow', '-crf', str(crf), *keyframes,
             '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(temporary),
         ], check=True)
         temporary.replace(output)

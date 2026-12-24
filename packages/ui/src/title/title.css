@@ -5,7 +5,7 @@
  * those floors if the global size variables change.
  */
 .aitower-hud .ui-title {
-	--menu-width: min(340px, 32%);
+	--menu-width: clamp(300px, 19%, 400px);
 	--m-text: clamp(16px, 1.15vw, 21px);
 	--m-menu: clamp(22px, 1.65vw, 28px);
 	--m-sunset: linear-gradient(90deg, var(--accent-2), var(--warn) 62%, var(--money));
@@ -21,9 +21,8 @@
 }
 .aitower-hud .ui-title-sky {
 	position: absolute;
-	inset: 0 0 0 var(--menu-width);
+	inset: 0;
 	pointer-events: none;
-	container-type: size;
 }
 .aitower-hud .ui-title-art {
 	position: absolute;
@@ -31,7 +30,8 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	object-position: 50% 0%;
+	object-position: 62% 40%;
+	background: 62% 40% / cover;
 	image-rendering: pixelated;
 }
 /* A completed tree ending's picture: the whole 4:3 painting. */
@@ -39,14 +39,12 @@
 	object-position: 50% 50%;
 	image-rendering: auto;
 }
-/* A night wash on the menu side so the text stays readable, and a low sunset glow along the bottom. */
+/* Night deepens toward the menu, so its text reads against the river. */
 .aitower-hud .ui-title-sky::after {
 	content: "";
 	position: absolute;
 	inset: 0;
-	background:
-		linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, color-mix(in srgb, var(--bg) 28%, transparent) 34%, transparent 62%),
-		linear-gradient(0deg, color-mix(in srgb, var(--accent-2) 26%, transparent) 0%, transparent 28%);
+	background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0, color-mix(in srgb, var(--bg) 74%, transparent) calc(var(--menu-width) * 0.8), transparent calc(var(--menu-width) * 1.7));
 }
 .aitower-hud .ui-title-sign {
 	position: absolute;
@@ -77,10 +75,10 @@
 	gap: 12px;
 	margin: 0;
 	padding: 0 0 12px;
-	background: color-mix(in srgb, var(--bg) 78%, transparent);
-	border: 1px solid var(--m-line);
+	background: none;
+	border: 0;
 	border-radius: 0;
-	box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 14%, transparent);
+	box-shadow: none;
 
 	scrollbar-width: thin;
 	scrollbar-color: var(--accent) transparent;
@@ -113,10 +111,12 @@
 	letter-spacing: 0.05em;
 	color: var(--accent);
 }
-.aitower-hud .ui-title-crt {
+.aitower-hud .ui-title-cabinet .ui-title-crt {
 	min-height: 0;
 	padding: 0 8px;
-	background: transparent;
+	background: none;
+	border: 0;
+	outline: 0;
 	box-shadow: none;
 	text-shadow: none;
 	animation: none;
@@ -204,7 +204,8 @@
 	text-shadow: none;
 	color: var(--text-dim);
 	font: var(--m-text) / 1.2 var(--f-display);
-	letter-spacing: 0.1em;
+	letter-spacing: 0.02em;
+	white-space: normal;
 }
 
 /* The site picker replaces the menu, leaving room for the selected description. */
@@ -321,24 +322,21 @@
 	outline-offset: 2px;
 }
 
-/* The "AI TOWER" lettering, cut from the title painting, laid over an ending picture where the painting has it: a box shaped like the
-   painting as the title screen covers the screen with it (cover, anchored top centre), the logo at its place in that box. */
-.aitower-hud .ui-title-logo-frame {
-	position: absolute;
-	z-index: 1;
-	left: 50%;
-	top: 0;
-	width: max(100cqw, 133.3333cqh);
-	height: max(75cqw, 100cqh);
-	transform: translateX(-50%);
-	pointer-events: none;
+/* The ending pictures are busy right to the edge, so the menu gets a darker night. */
+.aitower-hud .ui-title-sky:has(.is-ending)::after {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 94%, transparent) 0, color-mix(in srgb, var(--bg) 88%, transparent) var(--menu-width), transparent calc(var(--menu-width) * 1.6));
 }
+
+/* The lettering hangs in the open sky between the menu and the tower. */
 .aitower-hud .ui-title-logo {
 	position: absolute;
-	left: 20.3125%;
-	top: 0;
-	width: 60.9375%;
-	height: 41.6667%;
+	z-index: 1;
+	left: calc(var(--menu-width) + 2%);
+	top: 3.5%;
+	width: calc(59% - var(--menu-width));
+	height: 40%;
+	object-fit: contain;
+	object-position: 50% 0;
 	image-rendering: pixelated;
 }
 
@@ -348,4 +346,5 @@
 }
 @media (max-width: 900px) {
 	.aitower-hud .ui-title { --menu-width: min(340px, 100%); }
+	.aitower-hud .ui-title-logo { display: none; }
 }

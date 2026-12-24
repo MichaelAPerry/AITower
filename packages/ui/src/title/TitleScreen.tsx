@@ -9,7 +9,8 @@ import { useSaves } from "../menu/useSaves";
 import { scenarioCards, showPicker, validScenario } from "./scenarios";
 import { backdropCaption, continueSummary, nextTitleEnding, startGame, type TitleEndingTree, type TitleItem, titleBackdrop, titleItems, unlockedTitleEndings } from "./titleState";
 import "./title.css";
-import { BACKDROP, TITLE_END_ART, TITLE_LOGO } from "../art";
+import { TITLE_END_ART, TITLE_LOGO } from "../art";
+import { TitlePainting } from "./TitlePainting";
 import { createTitleMusic, musicLevel, songFor } from "./titleMusic";
 
 export interface TitleScreenProps {
@@ -143,12 +144,8 @@ export function TitleScreen({ store, state, menuOpen, openMenu, onStart, content
 		// biome-ignore lint/a11y/noStaticElementInteractions: full-screen modal; the key handler implements arrow navigation and the focus loop
 		<div className="ui-title" ref={root} onKeyDown={onKeyDown} data-menu-open={menuOpen || undefined}>
 			<div className="ui-title-sky" aria-hidden="true">
-				<img className={`ui-title-art${ending ? " is-ending" : ""}`} src={ending ? TITLE_END_ART[ending] : BACKDROP.title} alt="" draggable={false} data-title-art={ending ?? "normal"} />
-				{ending && (
-					<div className="ui-title-logo-frame" aria-hidden="true">
-						<img className="ui-title-logo" src={TITLE_LOGO.src} alt="" draggable={false} data-title-logo />
-					</div>
-				)}
+				{ending ? <img className="ui-title-art is-ending" src={TITLE_END_ART[ending]} alt="" draggable={false} data-title-art={ending} /> : <TitlePainting still={state.settings.reducedMotion} />}
+				<img className="ui-title-logo" src={TITLE_LOGO.src} alt="" draggable={false} data-title-logo />
 				{saves && titleBackdrop(saves).kind === "save" && <span className="ui-title-sign">{backdropCaption(titleBackdrop(saves))}</span>}
 			</div>
 			{endings.length > 1 && (

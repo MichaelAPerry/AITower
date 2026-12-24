@@ -469,4 +469,4 @@ The relationship numbers are gone, so the story scenes whose choices only moved 
 - `h_headcount.line4` (vn/briefings.ts): luci: I did. Apparently.
 - `h_headcount.line5` (vn/briefings.ts): narrator: Luci fits the cap back on her gold pen.
 - `h_headcount.line6` (vn/briefings.ts): luci: Operator, would you keep this for me?
-- `creditsArt` (achievements.json): Art: portraits, event illustrations, backdrops, endings and icon sheets generated with ChatGPT (OpenAI). Some in-game sprites drawn in code with Claude.
+- `creditsArt` (achievements.json): Art: portraits, event illustrations, backdrops, endings and icon sheets generated with ChatGPT (OpenAI). Title screen and scene characters repainted with Gemini (Google). Some in-game sprites drawn in code with Claude. Scene voices: ElevenLabs.

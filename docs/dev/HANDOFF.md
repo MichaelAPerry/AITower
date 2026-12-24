@@ -1,5 +1,14 @@
 # HANDOFF (short)
 
+## NOW: Dec 23, 2026. New title screen and all 39 scene videos re-animated
+
+- Owner, Dec 23: "I trust you just get it done and commit - no final approval just go brr and get it done". Title approved. Ship to the site and itch.io.
+- Title: repainted 960x540 scene, airships, core light, windows and river (`TitlePainting.tsx`; still with reduced motion), new logo shared with endings and credits.
+- Scenes: same voices, lines and cue points. Rooms now move (rain, steam, gauges, tanks, water, clouds, city lights), people listen, look, blink and react, mouths follow the sounds, breathing no longer swells the body. The grey fog over some narration was a colour format mix between lines; all lines share one format now.
+- Built in `~/projects/PAS`: `tools/scenes2.py` (see its HANDOFF). Re-encode: `python3 scripts/encode-scene-videos.py ~/projects/PAS --crf 26` (79.3 of 80 MB; 25 is over).
+- Checks: types, lint, boundaries, build, budget, e2e smoke, layout and scenes pass. Five sim speed and timing tests fail on this PC (the same five as Dec 13) and pass on GitHub.
+- itch.io uploads are by hand: zip `apps/web/dist` without the AItower*.html files.
+
 ## Dec 13, 2026 — UI worktree
 
 See [ASTRA_PROGRESS.md](ASTRA_PROGRESS.md) and [UI_AUDIT_ASTRA.md](UI_AUDIT_ASTRA.md). Keep the simulation, save format and owner dialogue intact. Commit each phase here only, no push.

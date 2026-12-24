@@ -34,7 +34,7 @@ Your advisors argue. You decide.
 
 ## Credits
 
-Code by Claude. Art generated with ChatGPT; some sprites by Claude. Inspired by SimTower; nothing borrowed. Quotes credited in game. Design by Perry.
+Code by Claude. Art generated with ChatGPT and Gemini; some sprites by Claude. Voices by ElevenLabs. Music by Perry, made with Suno. Inspired by SimTower; nothing borrowed. Quotes credited in game. Design by Perry.
 
 [Support on Ko-fi](https://ko-fi.com/50866)
 
