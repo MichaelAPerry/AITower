@@ -1,11 +1,13 @@
 # HANDOFF (short)
 
-## NOW: Dec 23, 2026. New title screen on branch `ui/title-2`, not on main
+## NOW: Dec 23, 2026. New title screen and all 39 scene videos re-animated
 
-- Repainted title scene (960x540) with airships, light climbing the core, windows and river moving (`TitlePainting.tsx`; holds still with reduced motion). Menu sits over the night side; logo redrawn and shared with ending pictures and credits. Art: Gemini, from the old ChatGPT painting. Credits text still says ChatGPT only: update before release.
-- Checked: title, credits and pc98 tests (29), types, lint, boundaries, build, budget. Full `npm run check` and e2e not run yet.
-- Main only on the owner's word.
-- Next: dialogue videos. Known faults in the 39 clips: whole figure pulses when breathing; long narration plays over a frozen empty room; little acting. Voices exist, so no recording. One five-second sample first.
+- Owner, Dec 23: "I trust you just get it done and commit - no final approval just go brr and get it done". Title approved. Ship to the site and itch.io.
+- Title: repainted 960x540 scene, airships, core light, windows and river (`TitlePainting.tsx`; still with reduced motion), new logo shared with endings and credits.
+- Scenes: same voices, lines and cue points. Rooms now move (rain, steam, gauges, tanks, water, clouds, city lights), people listen, look, blink and react, mouths follow the sounds, breathing no longer swells the body. The grey fog over some narration was a colour format mix between lines; all lines share one format now.
+- Built in `~/projects/PAS`: `tools/scenes2.py` (see its HANDOFF). Re-encode: `python3 scripts/encode-scene-videos.py ~/projects/PAS --crf 26` (79.3 of 80 MB; 25 is over).
+- Checks: types, lint, boundaries, build, budget, e2e smoke, layout and scenes pass. Five sim speed and timing tests fail on this PC (the same five as Dec 13) and pass on GitHub.
+- itch.io uploads are by hand: zip `apps/web/dist` without the AItower*.html files.
 
 ## Dec 13, 2026 — UI worktree
 
