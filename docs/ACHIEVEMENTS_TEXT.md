@@ -414,7 +414,7 @@ The portrait captions are not separate lines: a caption is the last spoken line 
 > Credits screen: line.
 - [ach.ui.credits_code] Label: Code: written with Claude (Anthropic).
 > Credits screen: line.
-- [ach.ui.credits_art] Label: Art: portraits, event illustrations, backdrops, endings and icon sheets generated with ChatGPT (OpenAI). Some in-game sprites drawn in code with Claude.
+- [ach.ui.credits_art] Label: Art: portraits, event illustrations, backdrops, endings and icon sheets generated with ChatGPT (OpenAI). Title screen and scene characters repainted with Gemini (Google). Some in-game sprites drawn in code with Claude. Scene voices: ElevenLabs.
 > Credits screen: line.
 - [ach.ui.credits_inspired] Label: Inspired by SimTower. No code, art or text was taken from it.
 > Credits screen: line.
