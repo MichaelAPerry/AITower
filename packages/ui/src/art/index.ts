@@ -41,6 +41,7 @@ import title_end_flesh from "./title-end-flesh.webp";
 import title_end_garden from "./title-end-garden.webp";
 import bg_title from "./bg-title.webp";
 import title_logo from "./title-logo.webp";
+import title_ships from "./title-ships.webp";
 import bg_bio from "./bg-bio.webp";
 import bg_green from "./bg-green.webp";
 import bg_synth from "./bg-synth.webp";
@@ -81,8 +82,11 @@ export const BACKDROP = { title: bg_title, biotech: bg_bio, greentech: bg_green,
 /** Title screens for a completed tree ending (owner art, 1448x1086, 64-colour lossless WebP), keyed by tree. */
 export const TITLE_END_ART = { lattice: title_end_lattice, flesh: title_end_flesh, garden: title_end_garden } as const;
 
-/** The "AI TOWER" lettering cut out of bg-title.webp (390x200, transparent). It sits at x 130, y 0 of the 640x480 title painting. */
-export const TITLE_LOGO = { src: title_logo, x: 130, y: 0, w: 390, h: 200, paintingW: 640, paintingH: 480 } as const;
+/** The "AI TOWER" lettering (transparent). */
+export const TITLE_LOGO = { src: title_logo, w: 640, h: 358 } as const;
+
+/** Four airships on one sheet, noses to the right: x, y, width, height of each, biggest first. */
+export const TITLE_SHIPS = { src: title_ships, at: [[0, 0, 130, 44], [0, 45, 64, 29], [0, 75, 34, 21], [0, 97, 22, 10]] } as const;
 
 export type BackdropId = keyof typeof BACKDROP;
 
